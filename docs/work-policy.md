@@ -167,7 +167,8 @@ Each repository has durable branches, recorded in its
   unless the user explicitly requests or approves an exception consistent with repository rules.
 - **Deployment branches:** optional, named `_<environment>` (for example `_staging`,
   `_production`). Each records the branch it is promoted from: the integration branch or
-  an earlier deployment branch. They are deployment targets, never developed on.
+  an earlier deployment branch. They are deployment targets, never developed on, except
+  by the hotfix path below.
 
 Never edit, commit or merge directly on a durable branch. Before the first change, create
 a branch from the implementation base above named `<issue-type>/<issue-number>-<issue-slug>`:
@@ -189,11 +190,24 @@ and record the PR boundary, so merged work branches remain recognizable as merge
 Do not squash or rebase-merge, and keep both methods disabled in repository settings.
 If a merge commit is unavailable, stop and report the constraint instead of merging another way.
 Update a deployment branch through an explicitly authorized promotion PR from its
-recorded source. A consumer that documents the [delivery branch and rollback
+recorded source, or through a hotfix PR when the hotfix path below allows it. A consumer that documents the [delivery branch and rollback
 procedure](../.agents/skills/promote-to-environment/SKILL.md#delivery-branch-and-rollback)
 may use a target-based PR for an authorized conflict resolution or rollback. Record
 the original source and target, reviewed PR head and recovery evidence. Fixes, including urgent
-ones, go through the integration branch and are then promoted.
+ones, go through the integration branch and are then promoted, unless the repository allows
+the hotfix path below.
+
+Never merge a deployment branch, or a branch created from one, into the integration branch.
+To bring a change that exists only on a deployment branch to the integration branch,
+cherry-pick its commits (`git cherry-pick -x`) onto a new branch from the integration
+branch and open a PR to it.
+
+**Hotfix path.** A repository can allow it with the `Hotfix path` preference in its
+[repository preferences](project-guidance.md#repository-preferences). Then an urgent fix can
+start from a listed deployment branch and reach that branch through its own PR. In the same
+task, the fix reaches the integration branch by the cherry-pick method above, in a linked
+PR. The production change still needs the explicit authorization above.
+
 Keep one branch per issue unless the issue explicitly splits delivery. Local checkpoint
 and final reviews precede publication; published changes also follow the repository's
 PR review process. Merging still needs the session and local governance authorization above.
