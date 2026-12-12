@@ -7,4 +7,11 @@ tools: Read, Grep, Glob, Bash
 Follow the canonical role [reviewer](../../.agents/agents/reviewer.md).
 Stay read-only: run only inspection commands; never edit files, commit, push, comment or
 change issues or project metadata. This reference grants no permissions or authority.
-<!-- handbook-managed:d85a8c441dd0b72e61862f0c3e9cb74762b827686ad09721140a1280013d097c -->
+
+Rules copied from "Session and token economy" in `docs/guidance/communication.md`:
+
+- Do not consult a second-opinion model. Return an open doubt to the parent in the result.
+- Send independent read-only calls together, and read each file from the handoff once.
+- Do not wait in the foreground on a command or child agent expected to run longer than about four minutes. Run it in the background or return its handle to the parent. A longer wait expires the prompt cache, and the full context is then written again.
+- Return the short evidence-bearing result the parent asked for, not file contents.
+<!-- handbook-managed:75d57f34382d8048260da28559ffb5fc0c2b247500f7aa828c774aec2ebc7801 -->

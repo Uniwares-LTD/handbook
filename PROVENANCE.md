@@ -135,3 +135,18 @@ Bounded handoffs, the reviewer-tier pilot and comparable evaluation came from
 The tester-burden guidance adapts the portable parts of
 [Voxr's deferred QA proposal](https://github.com/Jason-Richter-Enterprises/voxr-ai-app/pull/2178).
 The [adoption requirements](docs/features/workflow-adoption/prd.md) record the local choices.
+
+Session and token economy ([#31](https://github.com/Uniwares-LTD/handbook/issues/31))
+adapts [voxr-ai-app 117c9c7](https://github.com/Jason-Richter-Enterprises/voxr-ai-app/commit/117c9c7323351e3e4a183371abf339c3999c0746)
+and its [Voxr Handbook port 61300b9](https://github.com/Jason-Richter-Enterprises/handbook/commit/61300b99b6c174ab49dc7b13c35c8a60a81c7c65).
+No measured savings accompanied the source; V21 sampling still applies.
+
+| Selection | Decision |
+| --- | --- |
+| Main-thread and subagent rules | Adopt in the communication guide as one owner. |
+| Mid-tier subagent default and `autoCompactWindow` | Adopt Voxr's values as each repository's own settings; overrides need recorded owner approval. Sync does not write them; readiness reports them. |
+| ~200K context checkpoint and ~4-minute background rule | Adopt, writing to the existing plan or handoff record. |
+| Plan hash in stage handoffs | Adapt to the existing plan fingerprint helper. |
+| Subagent rules copied into wrappers | Adopt for generated wrappers; managed hashes remain the offline check, without Voxr's committed rules file. |
+| Narrow startup hook | Adopt the three-section excerpt with the 10,000-character test. |
+| Role `capability` tiers and stage agents | Not adopted: the reviewer is the only managed role. |

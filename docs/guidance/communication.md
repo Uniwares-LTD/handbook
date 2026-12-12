@@ -67,6 +67,46 @@ or retrying an ambiguous write. Update the user when evidence changes or a block
 confirmed. If the same decision is pending, refer to the existing request and follow
 any required client updates. Leave changes to client goal controls with the user.
 
+## Session and token economy
+
+Agent tokens are a shared budget. These rules remove repeated context; they remove no
+review, check or approval gate.
+
+**In the main thread**
+
+- Send independent read-only calls together and join related lookups in one command.
+  Wait for a prerequisite before reading its dependents. Reuse unchanged evidence.
+- Keep a lookup that needs only a few calls in the parent. A delegation prompt gives the
+  exact question, scope, pinned source, the excerpt the worker needs, the rules under
+  **In a subagent** and the short result to return.
+- Delegated workers run on the mid-tier model by default. Request a higher tier for one
+  call only for design work or a hard diagnosis. In Claude Code, each repository's
+  `.claude/settings.json` sets `env.CLAUDE_CODE_SUBAGENT_MODEL` to `sonnet` and
+  `autoCompactWindow` to `400000`. A different value needs the owner's explicit
+  approval, with its reason recorded in the repository adapter. Handbook sync does not
+  write these settings; `handbook:ready` reports them when missing.
+- Pass an approved plan excerpt with its fingerprint from
+  [checkpoint execution](large-issues.md#checkpoint-execution). The worker verifies the
+  fingerprint with one command instead of reading the plan again.
+- Keep second-opinion models in the parent. The parent owns review completion and any
+  live operation a worker hands back: carry its handle, completion signal and next check,
+  and read its current state before retrying.
+- Run a command expected to take longer than about four minutes in the background and
+  use its completion signal, as described in [Waiting and resuming](#waiting-and-resuming).
+- At plan approval and after each checkpoint or publication, check the session's context
+  size. Above about 200K tokens, write the retained Handbook revision, plan path and
+  fingerprint, branch, current checks and findings, live operation handles and approval
+  provenance to the existing plan or handoff. Then suggest a fresh session or compaction
+  (`/clear` or `/compact` in Claude Code, a new session in Codex). Work continues only
+  from that written record, and a fresh session obtains its own session-scoped authority.
+
+**In a subagent**
+
+- Do not consult a second-opinion model. Return an open doubt to the parent in the result.
+- Send independent read-only calls together, and read each file from the handoff once.
+- Do not wait in the foreground on a command or child agent expected to run longer than about four minutes. Run it in the background or return its handle to the parent. A longer wait expires the prompt cache, and the full context is then written again.
+- Return the short evidence-bearing result the parent asked for, not file contents.
+
 ## Operator instructions
 
 Resolve discoverable non-secret inputs from configuration, owner documentation and
@@ -94,8 +134,8 @@ applies.
 Select the applicable workflow for each new request. Consult the canonical catalog
 and the repository's local guidance. Load the skill and the current stage contract
 when they apply. A read-only lookup can stay in the normal conversation.
-For orchestration, follow the engineering guide's delegation and session economy
-section at the retained Handbook revision.
+For orchestration, follow [Session and token economy](#session-and-token-economy)
+at the retained Handbook revision.
 
 Load the selected skill in the current session before its first action, then name it
 once. Naming a skill without loading it does not count. A skill does not carry over to
