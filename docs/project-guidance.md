@@ -72,6 +72,11 @@ or write `none`. During setup, propose values from the repository's actual defau
 `_`-prefixed branches and confirm them with the user. The
 [work policy](work-policy.md#branches-and-integration) defines how each is used.
 
+**Hotfix path** (optional): add `- Hotfix path: from <deployment branches>` under
+Branches, for example `- Hotfix path: from _staging, _production`, to allow the work
+policy's hotfix path from those branches. Without this line, urgent fixes start from
+the integration branch like other work.
+
 Run `node scripts/handbook-integration.mjs check` offline. It checks metadata, files,
 required map sections, local links/anchors, selected skill metadata and instruction
 routing. Warnings exit successfully; execution/usage errors remain failures. It does

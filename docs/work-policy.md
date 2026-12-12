@@ -193,7 +193,20 @@ recorded source. A consumer that documents the [delivery branch and rollback
 procedure](../.agents/skills/promote-to-environment/SKILL.md#delivery-branch-and-rollback)
 may use a target-based PR for an authorized conflict resolution or rollback. Record
 the original source and target, reviewed PR head and recovery evidence. Fixes, including urgent
-ones, go through the integration branch and are then promoted.
+ones, go through the integration branch and are then promoted, unless the repository allows
+the hotfix path below.
+
+Never merge a deployment branch, or a branch created from one, into the integration branch.
+To bring a change that exists only on a deployment branch to the integration branch,
+cherry-pick its commits (`git cherry-pick -x`) onto a new branch from the integration
+branch and open a PR to it.
+
+**Hotfix path.** A repository can allow it with the `Hotfix path` preference in its
+[repository preferences](project-guidance.md#repository-preferences). Then an urgent fix can
+start from a listed deployment branch and reach that branch through its own PR. In the same
+task, the fix reaches the integration branch by the cherry-pick method above, in a linked
+PR. The production change still needs the explicit authorization above.
+
 Keep one branch per issue unless the issue explicitly splits delivery. Local checkpoint
 and final reviews precede publication; published changes also follow the repository's
 PR review process. Merging still needs the session and local governance authorization above.
