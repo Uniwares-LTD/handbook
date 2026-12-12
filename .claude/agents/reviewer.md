@@ -14,4 +14,5 @@ Rules copied from "Session and token economy" in `docs/guidance/communication.md
 - Send independent read-only calls together, and read each file from the handoff once.
 - Do not wait in the foreground on a command or child agent expected to run longer than about four minutes. Run it in the background or return its handle to the parent. A longer wait expires the prompt cache, and the full context is then written again.
 - Return the short evidence-bearing result the parent asked for, not file contents.
-<!-- handbook-managed:75d57f34382d8048260da28559ffb5fc0c2b247500f7aa828c774aec2ebc7801 -->
+
+<!-- handbook-managed:3eed25a760e80f78dec92d71b6c4d1017b19aed5a25aac260a022dd3b1eff601 -->

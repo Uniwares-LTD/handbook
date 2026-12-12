@@ -329,6 +329,8 @@ test('managed reviewer wrappers carry each subagent rule verbatim', t => {
   for (const file of [path.join(root, '.claude/agents/reviewer.md'), path.join(source, '.claude/agents/reviewer.md')]) {
     const text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     for (const rule of rules) assert(text.includes('\n' + rule + '\n'), `${file}: ${rule}`);
+    // A blank line separates the list from the managed marker, as Markdown formatters require.
+    assert.match(text, /\n- [^\n]+\n\n<!-- handbook-managed:[a-f0-9]{64} -->\n$/, file);
   }
   // Without a source, the managed wrapper hash remains the offline check.
   assert.deepEqual(syncEntrypoints(root).warnings, []);
