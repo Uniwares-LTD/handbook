@@ -279,21 +279,32 @@ reviewed local snapshot after updating the consumer copy of
   section in a marked block, after the first heading or at the top. The end marker
   records its hash. An edited block is preserved and reported for manual reconciliation.
   Set `"agentsSessionContract": false` and sync to remove it.
-- **Claude startup routing**: a managed SessionStart hook prints the whole guide,
-  embedded at sync time; it needs no network or credentials. It requires a trusted
+- **Claude startup routing**: a managed SessionStart hook prints the guide's Session
+  contract, Workflow adherence and Session and token economy sections, embedded at sync
+  time; it needs no network or credentials. The full guide is still a `mustRead` start
+  read, so the hook carries only what must reach a session before its first action. It requires a trusted
   Claude Code project with Node on PATH and command hooks with arguments. Set
   `"claudeSessionStartRouting": false` and sync to remove it. Sync preserves other hooks
   and permissions and reports edited managed hooks.
 
 Offline readiness reports a missing or drifted block or hook. Source-aware entrypoint
-checks also detect text drift. Verify a fresh Claude session shows the guide at startup.
+checks also detect text drift. Verify a fresh Claude session shows the excerpt at startup.
+
+Readiness also reports a missing `env.CLAUDE_CODE_SUBAGENT_MODEL` or `autoCompactWindow`
+in `.claude/settings.json` (or `.claude/settings.local.json`). Each repository adds
+`sonnet` and `400000` itself, or records the owner's approval and reason for a different
+value in its adapter; sync never writes them. See
+[Session and token economy](guidance/communication.md#session-and-token-economy).
 `handbook:check` output also lists the shared start reads (`mustRead`) and a `next` step.
 
 ## Shared reviewer and optional tier
 
 Source-aware sync installs a managed read-only Claude reviewer from the
 reviewed snapshot when the consumer bootstrap is intact. The reviewer reads
-its task's retained Handbook revision. A consumer-owned reviewer or customized
+its task's retained Handbook revision. Because a subagent does not load `AGENTS.md`,
+each generated role wrapper also carries the **In a subagent** rules of
+[Session and token economy](guidance/communication.md#session-and-token-economy)
+verbatim; a change to those rules changes the wrapper and needs a source-aware sync. A consumer-owned reviewer or customized
 wrapper keeps its name. Use the shared contract through a generic read-only
 handoff or the documented review fallback in that case. The same handoff
 works when native reviewer registration is unavailable.

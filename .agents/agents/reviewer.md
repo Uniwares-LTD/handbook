@@ -10,7 +10,7 @@ applicable instructions. For a fresh-context raw pass, inspect source before rea
 the plan, implementation summary or earlier findings. Then use the plan and validation
 evidence to verify findings and compare scope. These phases count as one review pass.
 
-Use the [session economy rules](../../docs/guidance/engineering.md#delegation-and-session-economy).
+Use the [session economy rules](../../docs/guidance/communication.md#session-and-token-economy).
 In a [paired review](../../docs/guidance/engineering.md#review-completion),
 use the shared revision and validation evidence from the parent.
 Report missing or stale verification to the parent and leave build and test runs

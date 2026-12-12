@@ -1,4 +1,8 @@
 {
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  },
+  "autoCompactWindow": 400000,
   "permissions": {
     "ask": [
       "Bash(git push *)",

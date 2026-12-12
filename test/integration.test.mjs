@@ -6,13 +6,14 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { checkReadiness, syncEntrypoints, syncTemplates, mapSections, permissionEntries, gatesFile, branchWarnings } from '../scripts/handbook-integration.mjs';
+import { checkReadiness, syncEntrypoints, syncTemplates, mapSections, permissionEntries, gatesFile, branchWarnings, subagentRules } from '../scripts/handbook-integration.mjs';
 
 const source = fileURLToPath(new URL('..', import.meta.url));
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'));
 const writeJson = (file, value) => writeFileSync(file, JSON.stringify(value));
 const branches = '## Branches\n\n- Integration branch: dev\n- Deployment branches: _staging (from dev), _production (from _staging)\n';
-function fixture(t) {
+const recommended = { env: { CLAUDE_CODE_SUBAGENT_MODEL: 'sonnet' }, autoCompactWindow: 400000 };
+function fixture(t, { settings = true } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'handbook-integration-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const config = { version: 1, kind: 'consumer', guidance: 'docs/local.md', sourceMap: 'docs/architecture.md#source-map', technologySkills: ['playwright'], tracking: 'tracking.json', preferences: '.agents/repository.md' };
@@ -24,6 +25,10 @@ function fixture(t) {
   writeFileSync(path.join(root, 'AGENTS.md'), `Run handbook:check. Read ${config.guidance} and ${config.sourceMap}.`);
   writeFileSync(path.join(root, 'docs/local.md'), '# Local\nRead [architecture](architecture.md#source-map).\n');
   writeFileSync(path.join(root, 'docs/architecture.md'), '# Architecture\n\n## Source map\n' + mapSections.map(name => `\n### ${name}\nUnknown; resolve from project evidence.\n`).join(''));
+  if (settings) {
+    mkdirSync(path.join(root, '.claude'), { recursive: true });
+    writeJson(path.join(root, '.claude/settings.local.json'), recommended);
+  }
   return root;
 }
 
@@ -67,7 +72,7 @@ test('readiness reports broken references, absent map sections and invalid metad
 });
 
 test('shared reviewer is pinned and its pilot preserves both startup defaults', t => {
-  const root = fixture(t);
+  const root = fixture(t, { settings: false });
   const entry = path.join(root, '.claude/agents/reviewer.md');
   const configPath = path.join(root, 'handbook.json');
   const config = readJson(configPath);
@@ -123,7 +128,7 @@ test('reviewer sync preserves an unmanaged wrapper and a consumer-owned role', t
 });
 
 test('reviewer sync waits for bootstrap reconciliation and keeps a managed suffix', t => {
-  const root = fixture(t);
+  const root = fixture(t, { settings: false });
   const bootstrap = path.join(root, '.agents/handbook.md');
   const wrapper = path.join(root, '.claude/agents/reviewer.md');
   writeFileSync(bootstrap, 'Consumer customization');
@@ -161,7 +166,7 @@ test('reviewer sync leaves symlinked native directories untouched', t => {
   const root = fixture(t);
   const external = path.join(root, 'custom-agents');
   mkdirSync(external);
-  mkdirSync(path.join(root, '.claude'));
+  mkdirSync(path.join(root, '.claude'), { recursive: true });
   symlinkSync(external, path.join(root, '.claude/agents'), 'junction');
   const result = syncEntrypoints(root, { source, write: true });
   assert(result.warnings.some(warning => warning.includes('Shared reviewer: Symlink')));
@@ -192,7 +197,7 @@ test('reviewer pilot defers to an existing project model choice', t => {
   const root = fixture(t);
   const config = path.join(root, 'handbook.json');
   writeJson(config, { ...readJson(config), agentTierPilot: true });
-  mkdirSync(path.join(root, '.claude'));
+  mkdirSync(path.join(root, '.claude'), { recursive: true });
   const settings = path.join(root, '.claude/settings.json');
   const env = { CLAUDE_CODE_SUBAGENT_MODEL: 'opus' };
   writeJson(settings, { env });
@@ -207,7 +212,7 @@ test('reviewer pilot defers to an existing project model choice', t => {
 });
 
 test('source sync limits the model field to its managed reviewer', t => {
-  const root = fixture(t);
+  const root = fixture(t, { settings: false });
   const config = path.join(root, 'handbook.json');
   writeJson(config, { ...readJson(config), kind: 'source', agentTierPilot: true });
   const roles = path.join(root, '.agents/agents');
@@ -255,9 +260,11 @@ test('consumer upgrade preserves settings; Claude routing is on unless set to fa
     if (enabled === false) continue;
     const command = after.hooks.SessionStart[1].hooks[0];
     const injected = execFileSync(process.execPath, command.args, { encoding: 'utf8' });
-    for (const heading of ['# Communication guidance', '## Session contract', '## Output for its audience', '## Workflow adherence']) {
+    assert(injected.startsWith('Startup excerpt of docs/guidance/communication.md; read the full guide at the retained Handbook revision.\n\n## Session contract\n'));
+    for (const heading of ['## Session contract', '## Workflow adherence', '## Session and token economy']) {
       assert(injected.includes(heading + '\n'), heading);
     }
+    for (const heading of ['# Communication guidance', '## Output for its audience']) assert(!injected.includes(heading + '\n'), heading);
 
     const badSource = mkdtempSync(path.join(tmpdir(), 'handbook-routing-source-'));
     t.after(() => rmSync(badSource, { recursive: true, force: true }));
@@ -280,6 +287,74 @@ test('consumer upgrade preserves settings; Claude routing is on unless set to fa
     assert.deepEqual(readJson(settings).hooks.SessionStart, [consumerHook]);
     assert.deepEqual(readJson(settings).permissions, after.permissions);
   }
+});
+
+const guideText = () => readFileSync(path.join(source, 'docs/guidance/communication.md'), 'utf8').replace(/\r\n/g, '\n');
+
+test('the startup excerpt of the real guide stays within its limits', t => {
+  const root = fixture(t);
+  syncEntrypoints(root, { source, write: true });
+  const hook = readJson(path.join(root, '.claude/settings.json')).hooks.SessionStart[0].hooks[0];
+  const injected = execFileSync(process.execPath, hook.args, { encoding: 'utf8' });
+  assert(injected.length < 10000, `startup excerpt has ${injected.length} characters`);
+  const contract = guideText().split(/^(?=#{1,2} )/m).find(part => part.startsWith('## Session contract\n')).trim();
+  assert(contract.length <= 1500, `session contract has ${contract.length} characters`);
+  assert(injected.includes(contract));
+});
+
+test('an intact full-guide routing hook is replaced by the startup excerpt on sync', t => {
+  const root = fixture(t);
+  syncEntrypoints(root, { source, write: true });
+  const settings = path.join(root, '.claude/settings.json');
+  const current = readJson(settings);
+  const guide = guideText().trim();
+  const old = structuredClone(current);
+  const args = old.hooks.SessionStart[0].hooks[0].args;
+  args[2] = 'Handbook workflow routing:' + createHash('sha256').update(guide).digest('hex');
+  args[3] = Buffer.from(guide).toString('base64');
+  writeJson(settings, old);
+  assert.deepEqual(checkReadiness(root), { ready: true, warnings: [] });
+  const upgrade = syncEntrypoints(root, { source, write: true });
+  assert(upgrade.changed.includes('.claude/settings.json'));
+  assert(!upgrade.warnings.some(warning => warning.includes('customized')));
+  assert.deepEqual(readJson(settings), current);
+});
+
+test('managed reviewer wrappers carry each subagent rule verbatim', t => {
+  const rules = subagentRules(source);
+  assert(rules.length > 0);
+  for (const rule of rules) assert(guideText().includes('\n' + rule + '\n'), rule);
+  const root = fixture(t);
+  syncEntrypoints(root, { source, write: true });
+  for (const file of [path.join(root, '.claude/agents/reviewer.md'), path.join(source, '.claude/agents/reviewer.md')]) {
+    const text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+    for (const rule of rules) assert(text.includes('\n' + rule + '\n'), `${file}: ${rule}`);
+  }
+  // Without a source, the managed wrapper hash remains the offline check.
+  assert.deepEqual(syncEntrypoints(root).warnings, []);
+  assert.deepEqual(subagentRules(path.join(root, 'missing')), []);
+});
+
+test('readiness reports missing recommended Claude settings and sync never writes them', t => {
+  const root = fixture(t, { settings: false });
+  syncEntrypoints(root, { source, write: true });
+  const settings = path.join(root, '.claude/settings.json');
+  const localSettings = path.join(root, '.claude/settings.local.json');
+  const warnings = checkReadiness(root).warnings;
+  assert.equal(warnings.length, 2);
+  assert.match(warnings[0], /env\.CLAUDE_CODE_SUBAGENT_MODEL to "sonnet" \(shared default\); a different value needs owner approval recorded in the repository adapter/);
+  assert.match(warnings[1], /autoCompactWindow to 400000 \(shared default\)/);
+  const synced = readJson(settings);
+  assert.equal(synced.env, undefined);
+  assert.equal(synced.autoCompactWindow, undefined);
+  // Any recorded value, in either file, is an override rather than a gap.
+  writeJson(settings, { ...synced, env: { CLAUDE_CODE_SUBAGENT_MODEL: 'opus' } });
+  writeJson(localSettings, { autoCompactWindow: 200000 });
+  assert.deepEqual(checkReadiness(root), { ready: true, warnings: [] });
+  writeFileSync(localSettings, '{broken');
+  const broken = checkReadiness(root).warnings;
+  assert(broken.some(warning => warning.startsWith('.claude/settings.local.json:')));
+  assert(broken.some(warning => warning.includes('autoCompactWindow')));
 });
 
 test('session contract is inlined into AGENTS.md, preserved when customized and removable', t => {
@@ -383,7 +458,7 @@ test('unmanaged consumer skills survive adoption and removed skills are reported
 
 test('gated commands merge add-only into the local list and Claude settings', t => {
   const root = fixture(t);
-  mkdirSync(path.join(root, '.claude'));
+  mkdirSync(path.join(root, '.claude'), { recursive: true });
   writeFileSync(path.join(root, '.claude/settings.json'), JSON.stringify({ model: 'keep', permissions: { ask: ['Bash(make deploy *)'], allow: ['Bash(npm test)'] } }));
   writeFileSync(path.join(root, gatesFile), JSON.stringify({ ask: [['make', 'deploy'], ['git', 'push']], denyRead: [] }));
   const first = syncEntrypoints(root, { source, write: true });
@@ -409,7 +484,7 @@ test('gated commands merge add-only into the local list and Claude settings', t 
 
 test('retired shared gates leave consumer lists and Claude settings', t => {
   const root = fixture(t);
-  mkdirSync(path.join(root, '.claude'));
+  mkdirSync(path.join(root, '.claude'), { recursive: true });
   const custom = ['Bash(make deploy *)', 'Bash(git commit --amend *)'];
   writeFileSync(path.join(root, '.claude/settings.json'), JSON.stringify({ permissions: { ask: [...custom, 'Bash(git commit *)', 'PowerShell(git commit)'] } }));
   writeFileSync(path.join(root, gatesFile), JSON.stringify({ ask: [['make', 'deploy'], ['git', 'commit']], denyRead: [] }));

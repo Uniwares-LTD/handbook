@@ -78,14 +78,9 @@ remaining blocker and attempted corrections; do not broaden scope to force a pas
 
 ### Delegation and session economy
 
-Keep small lookups in the parent. Batch independent reads and wait for a
-prerequisite before reading its dependents. When delegation is authorized,
-provide the exact question, scope, pinned source, relevant excerpt and expected
-result. A reviewer starts with the diff, criteria and common evidence. Supply
-the plan after raw findings. Workers return concise evidence and unresolved
-doubts. The parent owns second opinions, review completion and any live
-operation handed back by a worker. Carry its handle, completion signal and
-next check. Read its current state before retrying. Reuse unchanged evidence.
+Follow [Session and token economy](communication.md#session-and-token-economy) for
+parent and worker rules. A reviewer starts with the diff, criteria and common
+evidence; supply the plan after raw findings.
 
 ### Manual QA plans
 

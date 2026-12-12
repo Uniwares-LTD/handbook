@@ -18,7 +18,7 @@ Use [the implementation contract](../../agents/implementation.md). Preserve unre
 work and apply the [simplicity baseline](../../../docs/guidance/engineering.md#simplicity-baseline)
 to open implementation decisions, even without ponytail.
 
-Follow the [session economy guidance](../../../docs/guidance/engineering.md#delegation-and-session-economy).
+Follow the [session economy guidance](../../../docs/guidance/communication.md#session-and-token-economy).
 Resolve small lookups directly. When delegation is authorized and proportionate,
 give each independent investigation a bounded question, named evidence source and
 expected result. Use existing role contracts and the client's supported effort controls.

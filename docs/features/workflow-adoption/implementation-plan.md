@@ -90,6 +90,30 @@ For publication, verify the canonical origin, push the work branch and create or
 
 Merge using a normal merge commit guarded by the exact reviewed head after all required checks and approvals pass and actionable in-scope findings are resolved. Verify the merged PR, merge SHA and inclusion on canonical main. Fetch the actual target, safely refresh the local reference and verify the post-merge validation run. Disclose unavailable native observations and cost data exactly as specified above. An observed workflow failure remains a defect. Keep live adopter rollouts outside this delivery.
 
+## Amendment: session and token economy (#31)
+
+Implement V22–V25 from the [PRD](prd.md) against Handbook main at
+`a0f19d37dbb913ca6e5b55197340852b57016acc` on `task/31-adopt-voxr-token-economy`. The owner
+authorized the issue, implementation, publication and merge in Handbook, and Unitale's
+adoption PR, on 2026-12-12. This amendment supersedes step 3.4's "prints the full
+communication guide" and keeps every other accepted behavior.
+
+| Work | Owner and change | Proof |
+| --- | --- | --- |
+| V22 rules | Add "Session and token economy" to `docs/guidance/communication.md` with **In the main thread** and **In a subagent** lists. Reduce engineering's "Delegation and session economy" to a pointer and repoint the reviewer, work-on-task, source map and large-issue checkpoint exit. | Guidance lint stays tool-neutral; links resolve. |
+| V22 wrappers | In `scripts/handbook-integration.mjs`, extract the subagent bullets and append them inside the hashed text of every generated agent wrapper, from the root for source roles and from the snapshot for the consumer shared reviewer. Keep the managed hash as the offline check; add no committed rules file. | Source and consumer wrappers contain each rule verbatim; a rule change reports wrapper drift. |
+| V23 settings | Readiness warns when neither project Claude settings file sets `env.CLAUDE_CODE_SUBAGENT_MODEL` or `autoCompactWindow`; any explicit value counts as a recorded override. Sync never writes them. Handbook's own `.claude/settings.json` sets `sonnet` and `400000`; the reviewer pilot then defers to it. | Readiness tests for missing, set and malformed settings. |
+| V24 hook | Embed a one-line pointer plus the Session contract, Workflow adherence and Session and token economy sections. An intact full-guide hook from an earlier sync is replaced on source-aware sync. | Routing tests updated; a test checks the real guide's excerpt under 10,000 characters and the contract within 1,500. |
+| V25 | Covered by the economy rule pointing to the existing fingerprint helper; no helper change. | Existing fingerprint fixtures. |
+
+Run `node --test test/integration.test.mjs test/guidance.test.mjs test/helpers.test.mjs`,
+`npm run handbook:sync`, `npm run handbook:entrypoints`, `npm run validate` and
+`git diff --check`. Sync and entrypoint changes reach every consumer, so use paired
+read-only review of the integrated diff. After merge, adopt the published revision in
+Unitale through its own PR: source-aware sync, its Claude settings and an adapter note
+naming its long-running commands. Other consumers adopt on their next integration
+update. Savings claims still require V21 measurements.
+
 ## Verified progress and resume
 
 The approved planning files are in `988cf61`. The owner authorized untracked

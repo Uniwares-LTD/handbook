@@ -75,6 +75,8 @@ Return material changes to the owner for approval.
 Carry the retained Handbook revision, branch, current checks and findings, live
 operation handles, and approval provenance in the existing progress or handoff.
 A fresh session obtains its own session-scoped authority for pending actions.
+At each checkpoint exit apply the context check in
+[Session and token economy](communication.md#session-and-token-economy).
 
 Before implementation, confirm the active mode permits changes, the accepted PRD and
 plan are available, prerequisites are usable, and execution authority is established.

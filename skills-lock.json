@@ -3,7 +3,7 @@
   "hashFormat": "sha256 LF-normalized text, raw binary",
   "files": {
     ".agents/agents/implementation.md": "5648095b829edbdd10a8751d09f9c43e9449c57e9f07545242f014b589c315a3",
-    ".agents/agents/reviewer.md": "122441f4a49762ffe9c40dee0bacc3cd8c14ec28767a3dd89fbf74cffb7291b7",
+    ".agents/agents/reviewer.md": "a314f63a7c63f410a40f9dcf078228f21a8819cf250a94c39f59714406ac86e7",
     ".agents/gated-commands.json": "e3ee428b0b95f5690a5a2750479692c41da71b919f845deb78ef2de5815e47fe",
     ".agents/repository-adapter.md": "df978af338534e57a68b63239dc0f0fa70d970d19e75d2c89222e5820381f429",
     ".agents/repository.md": "bdfe323d3511df7803e564dbd965bb3df8d2e1b208edce5d50ba37e458011315",
@@ -146,7 +146,7 @@
     ".agents/skills/vercel-react-best-practices/rules/server-parallel-nested-fetching.md": "ad5d9656984d4a959997a2367bf59cc6632297b4634a1dd13a087939d83f30b3",
     ".agents/skills/vercel-react-best-practices/rules/server-serialization.md": "f4c7d68b29c82381baad059c4a7f09e868e71ec9c3115a26ad3ae7d24c0dfe1f",
     ".agents/skills/web-design-guidelines/SKILL.md": "3d303690250cb63c927f100c042df9b94853380c084f5c3f820827252b08aacb",
-    ".agents/skills/work-on-task/SKILL.md": "74e67e16f8fa60250504ae68b3cc5a4c4d18506c5ec8d38ae29b91dd70efdb14",
+    ".agents/skills/work-on-task/SKILL.md": "18ec4ac66968aa93b7c4173bcf740080271c2985f0067d291e9a541dac8e1c8b",
     ".agents/skills/work-on-task/agents/openai.yaml": "33717b77e14f839931669d0e5627e498844707689a6292b135a529d374a089b9",
     ".agents/templates/docs/decision-record.md": "ae558beaeed520fb4863b26b19b6ef9729b4a1c308adcf050047f4b3596a056e",
     ".agents/templates/docs/feature-spec.md": "38ac3afce077078ff9452156e6763a4ae6fa375d869f97c13c159130ff876795",
