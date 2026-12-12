@@ -259,7 +259,9 @@ function syncSharedReviewer(root, { source, bootstrapReady, write, pilot, put, w
       warnings.push('Source lacks the shared reviewer contract; preserved existing reviewer entrypoints.');
     } else if (bootstrapReady || !write) {
       const meta = metadata(contract, 'reviewer');
-      if (!put(reviewerWrapper, agentEntry(meta, { shared: true, pilot, rules: subagentRules(source) }))) {
+      const rules = subagentRules(source);
+      if (!rules.length) warnings.push(missingRules);
+      if (!put(reviewerWrapper, agentEntry(meta, { shared: true, pilot, rules }))) {
         warnings.push('Reconcile reviewer entrypoint drift or use a read-only handoff for shared Handbook review.');
       }
     }
@@ -346,6 +348,7 @@ export function syncEntrypoints(root, { write = false, source } = {}) {
   const roles = local(root, '.agents/agents').target;
   // Handbook roles carry the shared subagent rules; consumer-owned roles stay unchanged.
   const rules = config.kind === 'source' ? subagentRules(root) : [];
+  if (config.kind === 'source' && !rules.length) warnings.push(missingRules);
   if (existsSync(roles)) for (const item of readdirSync(roles, { withFileTypes: true })) {
     if (!item.isFile() || !item.name.endsWith('.md')) continue;
     if (preserveNativeReviewer && item.name === 'reviewer.md') continue;
@@ -389,6 +392,7 @@ const guideSection = (text, heading) => text.split(/^(?=#{1,2} )/m).find(part =>
 const filledSection = (text, heading) => guideSection(text, heading).slice(heading.length).trim().length > 0;
 // Startup context carries an excerpt: session contract, adherence and token economy rules.
 const routingText = guide => [routingPreamble, ...[contractHeading, routingHeading, economyHeading].map(heading => guideSection(guide, heading)).filter(Boolean)].join('\n\n');
+const missingRules = `${routingGuide}: no **In a subagent** rules under Session and token economy; generated agent wrappers omit them.`;
 // The "- " rules under **In a subagent**, each joined onto one line.
 export function subagentRules(base) {
   const guide = path.join(base, routingGuide);

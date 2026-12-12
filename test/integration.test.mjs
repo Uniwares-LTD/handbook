@@ -335,6 +335,20 @@ test('managed reviewer wrappers carry each subagent rule verbatim', t => {
   assert.deepEqual(subagentRules(path.join(root, 'missing')), []);
 });
 
+test('subagent rule extraction joins wrapped bullets and stops at the list end', t => {
+  const base = mkdtempSync(path.join(tmpdir(), 'handbook-rules-'));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const write = text => {
+    mkdirSync(path.join(base, 'docs/guidance'), { recursive: true });
+    writeFileSync(path.join(base, 'docs/guidance/communication.md'), text);
+  };
+  write('# Guide\r\n\r\n## Session and token economy\r\n\r\n**In the main thread**\r\n\r\n- Parent rule.\r\n\r\n' +
+    '**In a subagent**\r\n\r\n- First rule\r\n  continues here.\r\n- Second rule.\r\n\r\nClosing prose.\r\n- Not a rule.\r\n\r\n## Next\r\n\r\n- Outside.\r\n');
+  assert.deepEqual(subagentRules(base), ['- First rule continues here.', '- Second rule.']);
+  write('# Guide\n\n## Session and token economy\n\n- No marker.\n\n## Other\n\n**In a subagent**\n\n- Wrong section.\n');
+  assert.deepEqual(subagentRules(base), []);
+});
+
 test('readiness reports missing recommended Claude settings and sync never writes them', t => {
   const root = fixture(t, { settings: false });
   syncEntrypoints(root, { source, write: true });
