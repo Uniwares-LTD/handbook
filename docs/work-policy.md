@@ -206,9 +206,10 @@ ones, go through the integration branch and are then promoted, unless the reposi
 the hotfix path below.
 
 Deployment branches flow only forward, through promotion. Never merge a deployment branch,
-or a branch created from one, into the integration branch or into any work branch, for
-any purpose. Refresh a work branch only from its base: the integration branch, or for a
-hotfix the deployment branch it started from. To bring a change that exists only on a
+or a branch created from one, into the integration branch or into a work branch created
+from the integration branch, for any purpose; refresh such a work branch only from the
+integration branch. Hotfix and promotion delivery branches start from a deployment
+branch and follow their own rules. To bring a change that exists only on a
 deployment branch to the integration branch, cherry-pick its commits (`git cherry-pick -x`)
 onto a new branch from the integration branch and open a PR to it.
 

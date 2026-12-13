@@ -159,7 +159,7 @@ and voxr-ai-app `117c9c7..283830e8e` on `_dev`, its integration branch.
 | Selection | Decision |
 | --- | --- |
 | Command prompt separate from workflow approval; ask only for actions still awaiting approval | Adopt in the work policy's grouped approvals |
-| Environment branches never flow back into any branch | Adopt; work branches refresh only from their base |
+| Environment branches never flow back into any branch | Adopt for work branches created from the integration branch; hotfix and delivery branches keep their own rules |
 | Superseding decision records on adoption | Adapt in maintain-project to the decision-record template |
 | Cross-repository breaking-contract release order | Adapt from the Voxr softphone rule to any consuming repository or client, in promote-to-environment |
 | Clean round | Adapt what does and does not start a new round; large-work checkpoints keep two reviews |
