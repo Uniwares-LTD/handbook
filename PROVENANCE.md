@@ -150,3 +150,22 @@ No measured savings accompanied the source; V21 sampling still applies.
 | Subagent rules copied into wrappers | Adopt for generated wrappers; managed hashes remain the offline check, without Voxr's committed rules file. |
 | Narrow startup hook | Adopt the three-section excerpt with the 10,000-character test. |
 | Role `capability` tiers and stage agents | Not adopted: the reviewer is the only managed role. |
+
+### Voxr December 2026 guidance
+
+Compared the [Voxr Handbook 61300b9..89e6ac1](https://github.com/Jason-Richter-Enterprises/handbook/compare/61300b9...89e6ac1)
+and voxr-ai-app `117c9c7..283830e8e` on `_dev`, its integration branch.
+
+| Selection | Decision |
+| --- | --- |
+| Command prompt separate from workflow approval; ask only for actions still awaiting approval | Adopt in the work policy's grouped approvals |
+| Environment branches never flow back into any branch | Adopt; work branches refresh only from their base |
+| Superseding decision records on adoption | Adapt in maintain-project to the decision-record template |
+| Cross-repository breaking-contract release order | Adapt from the Voxr softphone rule to any consuming repository or client, in promote-to-environment |
+| Clean round | Adapt what does and does not start a new round; large-work checkpoints keep two reviews |
+| Further prefix-rule bypasses | Adopt in the work policy |
+| Review date on temporary rules | Adopt beside the owner and removal trigger |
+| Gate-hook behavior (`pushPrompt`, back-flow and `git -C` prompts) | Not adopted: no gate hook here; ask rules already prompt every push and rebase |
+| Committed subagent rules file | Not adopted, as in #31 |
+| Developer reply layout in the startup hook | Not adopted: the Session contract excerpt already carries the heading order |
+| Investigator coverage, provider status pages, release-branch rules | Product-specific |

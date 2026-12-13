@@ -67,6 +67,14 @@ A clean review has no confirmed Blocking findings and has current required verif
 Nonblocking notes do not restart implementation. Missing required evidence prevents a
 clean completion claim; advisory warnings do not.
 
+The required reviews of one revision form a round; the round is clean when each has
+finished clean. Any change to reviewed content after that revision, a blocker fix or
+another edit, makes the result stale, and the new revision needs a new round at the same
+or higher depth. A change elsewhere starts a new round only when it affects the reviewed
+content, for example a dependency, configuration or shared code it calls. Retrying a
+missing or failed review on unchanged content, leaving nonblocking notes unaddressed and
+rerunning checks without content changes do not start a new round.
+
 Fix confirmed in-scope blockers between passes and rerun affected checks. Return to
 planning for a blocker requiring a material decision outside the accepted contract.
 Do not stop merely because two rounds found different blockers. If the same blocker

@@ -59,7 +59,9 @@ plan or auto modes, selecting an issue, or a review `Pass`. Track implementation
 publication authority separately and note where each came from. A "recommend the next issue" result authorizes
 read-only validation and planning only. Tool permission prompts and gated-command rules
 are a safety backstop, not a security boundary: prefix rules can be bypassed (for
-example `gh api`, `git -C` or shell wrappers), so never rely on them in place of authority.
+example `gh api`, `git -C`, Git aliases, a quoted command name, `command` or `env`,
+shell wrappers, or a bare `git pull` whose upstream is a deployment branch), so never
+rely on them in place of authority.
 
 ### Grouped approvals
 
@@ -77,6 +79,12 @@ from the package needs its own authority. The package preserves branch protectio
 human acceptance, exact data-operation authorization and any other action-specific
 rules. Keep destructive operations on their own exact-target approval. A tool
 prompt or passing review grants no checkpoint approval.
+
+A tool permission prompt is a per-call acknowledgement, separate from workflow approval.
+It can still appear for an action a recorded approval covers: answer it, and do not ask
+an approval question of your own because it appeared. Ask only for the actions still
+awaiting approval. When recorded approval already covers the next actions, present them
+as an update and ask nothing.
 
 ### Publication and issue maintenance
 
@@ -197,10 +205,12 @@ the original source and target, reviewed PR head and recovery evidence. Fixes, i
 ones, go through the integration branch and are then promoted, unless the repository allows
 the hotfix path below.
 
-Never merge a deployment branch, or a branch created from one, into the integration branch.
-To bring a change that exists only on a deployment branch to the integration branch,
-cherry-pick its commits (`git cherry-pick -x`) onto a new branch from the integration
-branch and open a PR to it.
+Deployment branches flow only forward, through promotion. Never merge a deployment branch,
+or a branch created from one, into the integration branch or into any work branch, for
+any purpose. Refresh a work branch only from its base: the integration branch, or for a
+hotfix the deployment branch it started from. To bring a change that exists only on a
+deployment branch to the integration branch, cherry-pick its commits (`git cherry-pick -x`)
+onto a new branch from the integration branch and open a PR to it.
 
 **Hotfix path.** A repository can allow it with the `Hotfix path` preference in its
 [repository preferences](project-guidance.md#repository-preferences). Then an urgent fix can
@@ -245,6 +255,7 @@ memberships, access exceptions, project identities, capability limits and organi
 governance remain local facts.
 
 Generated guidance names the command that generates it and is never edited by hand.
-Any temporary rule names an owner and a checkable removal trigger. Archived documents
+Any temporary rule names an owner, a checkable removal trigger and a review date; review
+it at the trigger or on that date, whichever comes first. Archived documents
 are history, not authority, and are not read by default. When adopting guidance from an
 outside source, record each decision in [provenance](../PROVENANCE.md#adoption-decisions).
