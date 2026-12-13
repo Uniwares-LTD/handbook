@@ -30,6 +30,16 @@ evidence and failure/resume. Link Test flow separately. Never treat `done` as pr
 verify required evidence. `skip`/defer applies only to advisory or compatible optional
 work with a reason. A skipped prerequisite blocks activation.
 
+When the promotion changes a contract that another repository or client consumes, compare
+it with that consumer's running revision. For a breaking change, record in the promotion
+PR the consumer PR or revision it needs, that revision's deployment state in the target
+environment and the safe release order. Confirm them at the deployment authorization
+below. Wait until the prerequisite revision is healthy, unless the user explicitly
+approves an incompatibility window. For that exception, record the affected behavior,
+order, expected window or recovery condition, mitigation and the user's decision on the
+promotion PR before merge, and link it from the affected PRs and issues in both
+repositories. A generic merge approval or a skipped action does not cover it.
+
 Before the deployment mutation, present the reviewed requirements and obtain exact
 session authorization unless already granted for the same action. Preparation and
 review alone do not authorize publishing or merging the promotion.

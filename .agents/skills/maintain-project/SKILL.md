@@ -18,6 +18,12 @@ For authorized local initialization or maintenance:
    [hosting and migration policy](../../../docs/work-policy.md#repository-hosting-and-migration).
 2. Reconcile guidance and the compact project-owned source map; link existing sources.
 3. Select relevant technology skills; preserve local constraints and explain conflicts.
+   Compare each accepted repository decision record with the Handbook rules being
+   adopted. When the adoption reverses or narrows one, add a new decision record in the
+   same change stating what changed, why and the Handbook rule it follows; on the earlier
+   record change only its status and supersession link, then update any decision index.
+   Where the repository keeps an approved local exception, change no record and report
+   the exception and its approval. Never reverse a decision record silently.
 4. Reconcile bootstrap files and native entrypoints following the README route.
    Use explicit sync; never overwrite customized wrappers or replace project AGENTS.md.
    For the shared reviewer, reconcile the copied helper and use source-aware
@@ -26,6 +32,8 @@ For authorized local initialization or maintenance:
 5. Run offline readiness/drift checks and the appropriate setup/check/doctor command.
    Keep baseline availability separate from advisory local readiness.
 6. Report changes, provenance, checks, limitations and remaining human acceptance.
+   List each superseded decision record with its successor, each approved local
+   exception kept, and the records checked with no conflict.
 
 External project creation or enrollment proposals are optional when relevant to the
 user's goal. They are not required for local setup and grant no external-write authority.
