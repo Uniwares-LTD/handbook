@@ -193,10 +193,12 @@ Integrate changes through a pull request to the integration branch or the explic
 implementation target. Reference the issue with `Related to` when one exists. Direct pushes,
 local merges and fast-forwards into a durable branch are not permitted. Refreshing a checkout
 from origin is not integration.
-Merge pull requests with normal merge commits only. They preserve original commit identities
+Use normal merge commits by default. They preserve original commit identities
 and record the PR boundary, so merged work branches remain recognizable as merged.
-Do not squash or rebase-merge, and keep both methods disabled in repository settings.
-If a merge commit is unavailable, stop and report the constraint instead of merging another way.
+Keep squash and rebase merging disabled in repository settings. A squash merge requires a specific
+reason and explicit approval recorded in the PR before the merge. If a repository owner explicitly
+authorizes enabling squash merging for that PR, disable it again immediately after the merge.
+If a merge commit is unavailable and there is no approved exception, stop and report the constraint.
 Update a deployment branch through an explicitly authorized promotion PR from its
 recorded source, or through a hotfix PR when the hotfix path below allows it. A consumer that documents the [delivery branch and rollback
 procedure](../.agents/skills/promote-to-environment/SKILL.md#delivery-branch-and-rollback)
@@ -214,10 +216,18 @@ deployment branch to the integration branch, cherry-pick its commits (`git cherr
 onto a new branch from the integration branch and open a PR to it.
 
 **Hotfix path.** A repository can allow it with the `Hotfix path` preference in its
-[repository preferences](project-guidance.md#repository-preferences). Then an urgent fix can
-start from a listed deployment branch and reach that branch through its own PR. In the same
-task, the fix reaches the integration branch by the cherry-pick method above, in a linked
-PR. The production change still needs the explicit authorization above.
+[repository preferences](project-guidance.md#repository-preferences). An urgent fix can
+start from a listed deployment branch and reach that branch through its own approved PR before
+it merges into the integration branch. An urgent security fix can use this path when the
+repository's security workflow allows it. Apply all security review and authorization gates
+and obtain the separate production authorization above.
+
+Assign an owner and due date for the follow-up before merging the hotfix. Open a linked
+integration PR by the cherry-pick method above, either in parallel or immediately after the
+hotfix. Merge that follow-up after the hotfix and before the next normal promotion to the
+affected branch. Before approving that promotion, verify that the follow-up PR merged and the
+promotion contains the fix or preserves the rollback. Record both PRs and the verification
+in the promotion PR.
 
 Keep one branch per issue unless the issue explicitly splits delivery. Local checkpoint
 and final reviews precede publication; published changes also follow the repository's
