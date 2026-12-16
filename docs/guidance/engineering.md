@@ -191,6 +191,35 @@ not block completion or authorize additional work.
 | Unbounded fan-out or concurrency | Explicit limits |
 | A cache or longer timeout as the first fix | Removing the slow work |
 | Speedup claims from toy data | Measurements at realistic size |
+| The same read repeated within one request | Read once per request or transaction and pass it on |
+| Rewriting a whole record for one field | A targeted update of what changed |
+
+### Data access and request cost
+
+A local database hides round-trip cost: 400 sequential commands take about a second on
+a laptop and about 25 s at a deployed 60 ms each. Treat each request's database commands
+as a budget, and measure that count, not only the time.
+
+- **Read once per unit of work.** Within one request or transaction, a query never runs
+  twice for the same result. Load it once and pass it down, or memoize it in a scope that
+  ends with the request. Invalidate the memo on the request's own writes.
+- **Cache only what cannot change.** A process-level cache is safe for data that is
+  immutable under its key, such as a configuration revision. Key the cache by that
+  version, bound its size, and never cache per-user or mutable state across requests.
+- **Read what you use.** Project the fields a caller needs. Never load a large document,
+  such as a stored workflow graph or a payload, to read one field or to re-check
+  something that was validated when it was written.
+- **Write what changed.** Apply targeted updates, and write an aggregate record once per
+  unit of work rather than after every step.
+- **Keep synchronous calls short.** A tool or API call that a client waits on does only
+  fast work: authorization, reads and the writes it owns. Long chains continue in a later
+  call or a background job. A client timeout answers the caller but does not stop the
+  work, so bound the work itself.
+- **Instrument at the request boundary.** Record per request the commands sent, their
+  summed time and the bytes returned, plus step timers. Attribute commands to the code
+  that issued them before optimizing.
+- **Guard the budget in tests.** Assert command counts, or ceilings for each collection,
+  for the key flows, so repeated reads cannot creep back unnoticed.
 
 ## Operational handoffs
 
