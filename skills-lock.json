@@ -4,7 +4,7 @@
   "files": {
     ".agents/agents/implementation.md": "5648095b829edbdd10a8751d09f9c43e9449c57e9f07545242f014b589c315a3",
     ".agents/agents/reviewer.md": "a314f63a7c63f410a40f9dcf078228f21a8819cf250a94c39f59714406ac86e7",
-    ".agents/gated-commands.json": "25f065991476d42c36930833ff8e22c362dda8486bde811daa72691d5852f29f",
+    ".agents/gated-commands.json": "b20657a5c32fac2d16064d76726b192dc132377c01f99cc34732dba7459d2506",
     ".agents/repository-adapter.md": "df978af338534e57a68b63239dc0f0fa70d970d19e75d2c89222e5820381f429",
     ".agents/repository.md": "bdfe323d3511df7803e564dbd965bb3df8d2e1b208edce5d50ba37e458011315",
     ".agents/skills/asd-ste100/LICENSE.txt": "d3c674e8592076c9021a59b55177adbcba6fd7e1710082becb922522b22ec672",
