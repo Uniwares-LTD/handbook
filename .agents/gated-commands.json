@@ -3,7 +3,6 @@
   "ask": [
     ["git", "reset", "--hard"],
     ["git", "clean"],
-    ["gh", "pr", "merge"],
     ["gh", "issue", "create"],
     ["gh", "issue", "close"],
     ["gh", "issue", "reopen"],
@@ -42,7 +41,8 @@
     ["gh", "project", "item-archive"],
     ["git", "push"],
     ["git", "branch", "-D"],
-    ["gh", "pr", "review"]
+    ["gh", "pr", "review"],
+    ["gh", "pr", "merge"]
   ],
   "denyRead": [
     "**/.env",

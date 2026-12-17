@@ -476,12 +476,12 @@ test('gated commands merge add-only into the local list and Claude settings', t 
   const root = fixture(t);
   mkdirSync(path.join(root, '.claude'), { recursive: true });
   writeFileSync(path.join(root, '.claude/settings.json'), JSON.stringify({ model: 'keep', permissions: { ask: ['Bash(make deploy *)'], allow: ['Bash(npm test)'] } }));
-  writeFileSync(path.join(root, gatesFile), JSON.stringify({ ask: [['make', 'deploy'], ['gh', 'pr', 'merge']], denyRead: [] }));
+  writeFileSync(path.join(root, gatesFile), JSON.stringify({ ask: [['make', 'deploy'], ['gh', 'repo', 'delete']], denyRead: [] }));
   const first = syncEntrypoints(root, { source, write: true });
   assert(first.changed.includes(gatesFile) && first.changed.includes('.claude/settings.json'));
   const gates = JSON.parse(readFileSync(path.join(root, gatesFile), 'utf8'));
-  assert.deepEqual(gates.ask.slice(0, 2), [['make', 'deploy'], ['gh', 'pr', 'merge']]);
-  assert.equal(gates.ask.filter(c => c.join(' ') === 'gh pr merge').length, 1);
+  assert.deepEqual(gates.ask.slice(0, 2), [['make', 'deploy'], ['gh', 'repo', 'delete']]);
+  assert.equal(gates.ask.filter(c => c.join(' ') === 'gh repo delete').length, 1);
   const settings = JSON.parse(readFileSync(path.join(root, '.claude/settings.json'), 'utf8'));
   assert.equal(settings.model, 'keep');
   assert.deepEqual(settings.permissions.allow, ['Bash(npm test)']);
@@ -490,7 +490,7 @@ test('gated commands merge add-only into the local list and Claude settings', t 
   assert(wanted.ask.every(e => settings.permissions.ask.includes(e)) && wanted.deny.every(e => settings.permissions.deny.includes(e)));
   assert.deepEqual(syncEntrypoints(root, { source, write: true }).changed, []);
   assert.deepEqual(syncEntrypoints(root, { source }).warnings, []);
-  settings.permissions.ask = settings.permissions.ask.filter(e => e !== 'Bash(gh pr merge *)');
+  settings.permissions.ask = settings.permissions.ask.filter(e => e !== 'Bash(gh repo delete *)');
   writeFileSync(path.join(root, '.claude/settings.json'), JSON.stringify(settings));
   assert.deepEqual(syncEntrypoints(root).warnings, ['.claude/settings.json: 1 gated permission entries missing.']);
   writeFileSync(path.join(root, '.claude/settings.json'), JSON.stringify({ permissions: { ask: 'all' } }));
@@ -511,7 +511,7 @@ test('retired shared gates leave consumer lists and Claude settings', t => {
   assert(gates.retired.some(c => c.join(' ') === 'git commit'));
   const ask = JSON.parse(readFileSync(path.join(root, '.claude/settings.json'), 'utf8')).permissions.ask;
   assert(custom.every(e => ask.includes(e)) && !ask.some(e => /\(git commit( \*)?\)$/.test(e)));
-  assert(ask.includes('Bash(gh pr merge *)'));
+  assert(ask.includes('Bash(gh repo delete *)'));
   assert.deepEqual(syncEntrypoints(root, { source }).warnings, []);
 });
 
