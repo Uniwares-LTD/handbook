@@ -21,6 +21,11 @@ default teams and permissions; [local operations](uniwares-project.md) describe 
 [Engineering](guidance/engineering.md#choose-the-workflow) owns proportional routing and
 review completion and the [simplicity baseline](guidance/engineering.md#simplicity-baseline);
 it also owns [manual QA planning](guidance/engineering.md#manual-qa-plans).
+Engineering also owns [data access](guidance/engineering.md#data-access-and-request-cost),
+[binary data and queue stores](guidance/engineering.md#binary-data-and-queue-stores),
+[idempotent consumption](guidance/engineering.md#idempotent-consumption) and
+[workflow prompts and tool contracts](guidance/engineering.md#workflow-prompts-and-tool-contracts).
+Communication owns the subagent rules for a shared working tree.
 [Communication](guidance/communication.md#session-and-token-economy) owns session and
 token economy, including the recommended subagent model and compaction settings.
 [large-issue delivery](guidance/large-issues.md) supplies the conditional

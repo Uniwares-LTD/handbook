@@ -63,6 +63,10 @@ uncertainty regardless of diff size, including changes to authority, money,
 data integrity or recovery when a mistake could have material consequences.
 Large work follows the [paired checkpoint review procedure](large-issues.md#checkpoint-execution).
 For other paired work use the same independent review and shared evidence rules.
+When several reviewed changes ship as one group, finish with an integrated read-only
+review of the combined result: it catches what each change passed alone, such as a
+step that outlasts its first action or records that no longer match the code. Record
+its findings as fixed or open in the project's canonical record.
 A clean review has no confirmed Blocking findings and has current required verification.
 Nonblocking notes do not restart implementation. Missing required evidence prevents a
 clean completion claim; advisory warnings do not.
@@ -193,6 +197,8 @@ not block completion or authorize additional work.
 | Speedup claims from toy data | Measurements at realistic size |
 | The same read repeated within one request | Read once per transaction attempt and pass it on ([data access](#data-access-and-request-cost)) |
 | Rewriting a whole record for one field | A targeted update of what changed |
+| Picture, file or other bytes in the database | An object store, with the database holding references ([binary data](#binary-data-and-queue-stores)) |
+| Deleting external state, then committing | Commit first, then delete what the commit released ([idempotent consumption](#idempotent-consumption)) |
 
 ### Data access and request cost
 
@@ -226,6 +232,73 @@ as a budget, and measure that count, not only the time.
 - **Guard the budget in tests.** Assert command counts, or ceilings for each collection,
   for the key flows, so repeated reads cannot creep back unnoticed.
 
+### Binary data and queue stores
+
+- **Bytes stay out of the database.** Pictures, derived variants, copies, private files
+  and evidence images go to an object store in every shared environment. The database
+  keeps metadata, byte counts, digests and object references; never base64, byte chunks
+  or database file stores for new data. Large documents slow every query that touches
+  them, and database transfer is slow and costly for bytes.
+- **A local file store is for local work and tests only.** Keep local runs free of
+  cloud credentials, but make the application refuse a database or file byte store
+  whenever the environment is not explicitly local; an unset environment name must not
+  count as local for a shared deployment. Check this at startup of every process that
+  writes bytes. A template may default differently and must say so in its deployment guide.
+- **The deploy check follows the decision.** A release requires the store's settings and
+  credentials on the host and refuses the candidate when one is missing, naming the
+  setting and never its value. Record the decision once as an architecture decision
+  (see [templates](../templates.md)) and link to it from the deployment guide.
+- **Size a cache or queue store for what it must not lose.** When Redis (or another
+  memory store) holds data that must not vanish silently, such as upload parts or rate-limit
+  counters, set an explicit memory ceiling with the `noeviction` policy and a container
+  limit above it, so a full store refuses writes with a clear error instead of dropping
+  entries. Derive the ceiling from the code's limits (per-client rate times lifetime times
+  entry size) and record the arithmetic; alert before the ceiling.
+- **Expire what is staged.** Give uploads and parts an expiry as the backstop for
+  abandoned work. Remove consumed parts as described in
+  [idempotent consumption](#idempotent-consumption).
+
+### Idempotent consumption
+
+When a request consumes staged input (an upload, a one-time marker, a queued item), record
+the result marker in the same transaction as the effect, so a retry finds either both or
+neither and returns the saved result. Never delete external state, such as stored objects
+or staged parts, before that transaction commits; delete after the commit, and let an expiry
+or sweep collect what a crash leaves behind. Staged parts are removed once their transfer
+is used, and only after the durable store has committed, so a retry can still read them.
+A recovery that reruns paid work follows [never repeat paid work](#workflow-prompts-and-tool-contracts).
+
+### Workflow prompts and tool contracts
+
+For LLM workflows (prompts, agents, tools the model calls), the application and the
+workflow each own one side of the contract:
+
+- **Fix with a general rule.** Do not fit the prompt to one observed failure. State the
+  rule that covers the class, replay the failure, and keep wording that a test pins.
+  Before adding an instruction, ask whether code can derive, validate or refuse it.
+- **The model is never the source of a value the application knows.** Identifiers,
+  hashes, derived fields and anything computable come from the application, which fills
+  them before its checks. Do not ask the model to copy long text or compute digests.
+- **The application passes data and never decides what the workflow asks.** What to ask,
+  when and in what order belongs to the workflow package. The application may supply
+  earlier answers and changes as data, but holds no flag, form field or marker that
+  chooses a question.
+- **The prompt is the model's only contract.** State every argument shape, allowed value
+  and identifier rule the application validates, in the prompt of the model that produces
+  it, and change the prompt in the same change as the tool schema. A refusal tells the
+  model what to do, without request values. A model mistake becomes a refusal or a pause,
+  not a failed run; raise only for integrity faults the model cannot cause.
+- **Cap and pin the prompt.** Test a size cap, and pin the phrases the behavior depends
+  on, so an edit cannot silently shorten or drop a rule. Keep the application's allowed
+  actions and the prompt's list identical in a test.
+- **Replay before publishing.** Replay a recorded decision corpus against the changed
+  prompt and compare with the previous score before publishing it; extend the corpus
+  with each new failure. A replay calls the provider, so it is paid work that needs the
+  owner's approval, and one sample of a rare answer proves nothing: repeat it for a rate.
+- **Never repeat paid work.** A retry, resume or recovery reuses stored results and
+  carries on from them rather than starting over; do not pause or discard something paid
+  for when it can be recovered within the existing limits.
+
 ## Operational handoffs
 
 Before an authorized operation, verify the prerequisite capability the next step
@@ -243,6 +316,14 @@ When moving an active review, verify that the receiving review contains the
 intended source and preserves review decisions, holds and discussion. Keep links
 to the prior record. Retire it after the team approves the transfer. Independent
 repository guidance can follow its own review while an operational change awaits approval.
+
+A migration that must run before the release (a before-release migration) belongs in
+the release window with writers stopped, after a verified backup. Where an environment
+has no recovery set-up, a before-release migration blocks the release. The environment's
+owner documents an interim route in that environment's deployment guide, with a pointer to
+its infrastructure documentation, and reports its use as an operator action, not as a
+release outcome. The owner's approval covers that one migration only, not other data
+operations or restores. If a required backup cannot be made or verified, stop and report it.
 
 Keep procedures separate from changing observations. State whether evidence is
 configured, source-reviewed, tested, observed or accepted; date observations and
