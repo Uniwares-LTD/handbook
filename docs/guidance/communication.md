@@ -103,6 +103,7 @@ review, check or approval gate.
 **In a subagent**
 
 - Do not consult a second-opinion model. Return an open doubt to the parent in the result.
+- In a working tree shared with the parent or other workers, never run `git stash`, `checkout`, `switch` or `reset`; they discard or move work that is not yours. Run database-backed suites one at a time through the one lock the parent names, because concurrent suites kill each other's disposable database.
 - Send independent read-only calls together, and read each file from the handoff once.
 - Do not wait in the foreground on a command or child agent expected to run longer than about four minutes. Run it in the background or return its handle to the parent. A longer wait expires the prompt cache, and the full context is then written again.
 - Return the short evidence-bearing result the parent asked for, not file contents.
