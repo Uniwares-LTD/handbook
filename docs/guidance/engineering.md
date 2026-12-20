@@ -243,7 +243,7 @@ as a budget, and measure that count, not only the time.
   cloud credentials, but make the application refuse a database or file byte store
   whenever the environment is not explicitly local; an unset environment name must not
   count as local for a shared deployment. Check this at startup of every process that
-  writes bytes.
+  writes bytes. A template may default differently and must say so in its deployment guide.
 - **The deploy check follows the decision.** A release requires the store's settings and
   credentials on the host and refuses the candidate when one is missing, naming the
   setting and never its value. Record the decision once as an architecture decision
@@ -254,9 +254,9 @@ as a budget, and measure that count, not only the time.
   limit above it, so a full store refuses writes with a clear error instead of dropping
   entries. Derive the ceiling from the code's limits (per-client rate times lifetime times
   entry size) and record the arithmetic; alert before the ceiling.
-- **Expire what is staged, remove what is consumed.** Give uploads and parts an expiry as
-  the backstop for abandoned work. Remove parts once their transfer is used, and only
-  after the durable store has committed, so a retry can still read them.
+- **Expire what is staged.** Give uploads and parts an expiry as the backstop for
+  abandoned work. Remove consumed parts as described in
+  [idempotent consumption](#idempotent-consumption).
 
 ### Idempotent consumption
 
@@ -264,8 +264,9 @@ When a request consumes staged input (an upload, a one-time marker, a queued ite
 the result marker in the same transaction as the effect, so a retry finds either both or
 neither and returns the saved result. Never delete external state, such as stored objects
 or staged parts, before that transaction commits; delete after the commit, and let an expiry
-or sweep collect what a crash leaves behind. A recovery that reruns paid or external work
-must reuse what the first attempt stored.
+or sweep collect what a crash leaves behind. Staged parts are removed once their transfer
+is used, and only after the durable store has committed, so a retry can still read them.
+A recovery that reruns paid work follows [never repeat paid work](#workflow-prompts-and-tool-contracts).
 
 ### Workflow prompts and tool contracts
 
@@ -318,12 +319,11 @@ repository guidance can follow its own review while an operational change awaits
 
 A migration that must run before the release (a before-release migration) belongs in
 the release window with writers stopped, after a verified backup. Where an environment
-lacks the approved recovery set-up, the controlled route cannot prepare it and fails
-without a clear reason. Use an interim by-hand route only with the owner's exact approval:
-take and verify the backup, run the release's own migration runner from the candidate
-image with the environment's runtime settings, and read the status back before and after.
-Record that route and its follow-up (installing the recovery set-up) in that environment's
-deployment guide, and report it as an operator action, not as a release outcome.
+has no recovery set-up, a before-release migration blocks the release. The environment's
+owner documents an interim route in that environment's deployment guide, with a pointer to
+its infrastructure documentation, and reports its use as an operator action, not as a
+release outcome. The owner's approval covers that one migration only, not other data
+operations or restores. If a required backup cannot be made or verified, stop and report it.
 
 Keep procedures separate from changing observations. State whether evidence is
 configured, source-reviewed, tested, observed or accepted; date observations and
