@@ -33,6 +33,14 @@ Give each task one row. A link is context, not authority. Scoped instruction fil
 with an "Applies to `<path>/**`" line; a deprecated area keeps a short stub pointing to
 its replacement.
 
+At least one client loads only the first part of a long file, without a warning. Keep each file an
+agent loads at start (AGENTS.md, CLAUDE.md, adapter, preferences) under about 24,000 bytes,
+and put must-read rules first. This is a working target from one observed client, not a
+measured limit for every client. Give a longer linked document a short agent recipe at the
+top that names the sections to read, or split it by task. Never remove examples or
+prerequisites to meet the size
+([onboarding](onboarding.md#maintenance-ownership-and-update-impact)).
+
 `handbook.json` declares version 1, `kind` (`consumer`, or `source` for Handbook itself),
 repository-relative `guidance`, `sourceMap`, `preferences`, and a `technologySkills`
 array. References may name Markdown anchors. Do not store absolute machine paths or
