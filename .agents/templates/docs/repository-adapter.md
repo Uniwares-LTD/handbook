@@ -10,6 +10,11 @@ One or two sentences on what this repository does and who uses it.
 
 Link or list the commands for install, build, test and validation.
 
+## Delivery
+
+Name the reviewer or team, who may merge into each durable branch, the staging proof a PR
+needs before it is ready, and any component staging cannot run with its simulated test.
+
 ## Constraints
 
 Invariants, terminology and rules that shared Handbook guidance does not cover.

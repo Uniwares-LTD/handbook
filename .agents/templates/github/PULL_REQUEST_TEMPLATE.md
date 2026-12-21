@@ -5,9 +5,30 @@
 What changed and why. Link related work with ordinary references (for example
 "Related to #123"), not closing keywords.
 
+## Decision Card
+
+Verified: head SHA, deployed SHA when deployed, checks with pass counts, live result.
+Open decision: options with a recommendation, or "None".
+Merge order: dependencies and deploy order, or "Independent".
+
 ## Verification
 
 Checks run, read-only review, documentation impact and known limitations.
+Cite the head SHA each result belongs to. Label simulated proof as simulated.
+
+### Not run
+
+Each check not run, with the reason, or "None".
+
+### Accepted gaps
+
+Each known limit that remains after merge, its risk and a link to the reviewer's
+written acceptance ("pending" until accepted), or "None".
+
+## Before and after (optional)
+
+Same screen, data and viewport on both sides. Attach images through GitHub; never
+commit them. Backend changes use a before and after numbers table. Remove if unused.
 
 ## Test flow (optional)
 

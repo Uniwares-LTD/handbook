@@ -9,7 +9,8 @@ point, not a gate.
   problem. Every other section is optional and shows a placeholder hint, not prefilled text.
 - **Override freely.** Skip, rename, reorder or delete any section, or write without a
   template. Exceptions are only what readiness checks parse: the preferences lines and
-  the five source-map headings.
+  the five source-map headings. A PR marked ready still covers the content that
+  [pull request readiness](work-policy.md#pull-request-readiness) names, under any headings.
 - **Triage completes the work.** Scope, acceptance, priority and ownership are confirmed
   during triage and review ([work policy](work-policy.md#issue-structure)), not enforced
   by a form.
