@@ -21,3 +21,8 @@ Templates: the issue forms in .github match the shared starters in .agents/templ
 docs/templates.md); the PR template adds a policy approval section. Override freely.
 Integration selection is handbook.json. Run npm run handbook:sync after changing skill
 metadata, then npm run handbook:entrypoints. Reconcile customized wrappers manually.
+
+## Delivery
+
+Request review from the `admin` team. Merging into `main` needs admin approval. There is no
+staging, so local checks are enough before a PR is marked ready.
