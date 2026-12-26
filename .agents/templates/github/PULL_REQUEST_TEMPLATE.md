@@ -27,8 +27,9 @@ written acceptance ("pending" until accepted), or "None".
 
 ## Before and after (optional)
 
-Same screen, data and viewport on both sides. Attach images through GitHub; never
-commit them. Backend changes use a before and after numbers table. Remove if unused.
+Same screen, data and viewport on both sides. Attach images through GitHub, without
+personal or secret data; never commit them. Backend changes use a before and
+after numbers table. Remove if unused.
 
 ## Test flow (optional)
 

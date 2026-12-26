@@ -96,7 +96,8 @@ Publish only with explicit session authorization for that publication. A tool's 
 client's suggestion to publish finished work is not that authorization. Offer publication
 in one line at most. Commits, PR descriptions and issue evidence follow the rows above.
 Before and after images attached through GitHub to a PR description or issue evidence
-are part of that evidence, not a hosted publication. Never commit them to the branch.
+are part of that evidence, not a hosted publication. They show no personal or secret data:
+use test data, or crop or mask it first. Never commit them to the branch.
 
 Suggest discoveries with destination, outcome, scope, acceptance and known duplicates.
 Do not create follow-up issues just because a skill recommends them. Re-fetch the issue
@@ -149,14 +150,18 @@ silently substitute a follow-up issue for an unmet criterion.
 
 | State | Meaning and entry criteria |
 | --- | --- |
-| Draft | Work in progress, or waiting on a named dependency. States the change, the proof so far with its head SHA, and what is still missing. No assignee or review request |
-| Ready for review | Local checks and required CI checks pass on the current head; it carries the staging proof the repository asks for (see below); evidence is current; the description covers the Decision Card, Not run and Accepted gaps, with before and after proof for visible or backend changes. In the same step, request review from the reviewer or team that local governance names, and assign the PR when that is a person |
+| Draft | Work in progress, or waiting on a named dependency or on authorization to mark it ready. States the change, the proof so far with its head SHA, and what is still missing. No assignee or review request |
+| Ready for review | Local checks and required CI checks pass on the current head; it carries the staging proof the repository asks for (see below); evidence is current; the description covers the Decision Card, Not run and Accepted gaps, with before and after proof for visible or backend changes. In the same step, request review from the reviewer or team that local governance names (where none is named, ask), and assign the PR when that is a person |
 | Ready to merge | The approval the target branch needs covers the current head, required checks pass, each accepted gap has the human reviewer's written acceptance, and the merge order is met |
 
-Keep a PR in draft while a dependency it needs is not merged or deployed.
+Keep a PR in draft while a dependency it needs is not merged or deployed. A promotion PR
+follows its own template: its reviewed result, action inventory and release evidence stand
+in for the Decision Card, Not run and Accepted gaps.
 
-**Merge authority.** Who may merge depends on the target branch. The repository adapter
-names the merge authority for each branch; where it does not, ask. An agent's merge still needs explicit session
+**Merge authority.** Only production branches need special approval; the repository adapter
+names who gives it, and where it does not, ask. Any developer of the repository may merge
+into its staging and other branches once the PR is ready to merge. An adapter may record an
+accepted exception. This covers people: an agent's merge still needs explicit session
 authorization under [agent authority](#agent-authority).
 
 **Evidence freshness.** Evidence belongs to one commit: cite the head SHA with each
@@ -172,10 +177,11 @@ and post it as follow-up proof after deployment. This section does not change ho
 [branches](#branches-and-integration) reach staging.
 
 **Changes staging cannot show.** Where staging exists but cannot run the real change,
-or only in part, run a simulated test against staging services instead. Label that proof "simulated
-on staging, not the real run". List the real run under Not run with the reason. After
-deployment, post the real run and its check as follow-up proof. The repository adapter
-names such components and their simulation.
+or only in part, run the simulated test the repository adapter names for that component;
+where it names none, local proof is enough. This grants no authority for live data changes or
+paid provider calls. Label that proof
+"simulated on staging, not the real run". List the real run under Not run with the reason.
+After deployment, post the real run and its check as follow-up proof.
 
 **Not run and Accepted gaps.** Keep two separate lists. Not run: each check skipped, with
 the reason. Accepted gaps: each known limit that remains after merge, with its risk and a

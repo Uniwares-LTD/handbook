@@ -24,5 +24,6 @@ metadata, then npm run handbook:entrypoints. Reconcile customized wrappers manua
 
 ## Delivery
 
-Request review from the `admin` team. Merging into `main` needs admin approval. There is no
+Request review from the `admin` team. Merging into `main` needs admin approval: other
+repositories read `main` directly, so it acts as this repository's production branch. There is no
 staging, so local checks are enough before a PR is marked ready.
