@@ -156,10 +156,11 @@ silently substitute a follow-up issue for an unmet criterion.
 
 Keep a PR in draft while a dependency it needs is not merged or deployed. A promotion PR
 follows its own template: its reviewed result, action inventory and release evidence stand
-in for the Decision Card, Not run and Accepted gaps.
+in for the Decision Card, Not run, Accepted gaps, and before and after proof.
 
-**Merge authority.** Only production branches need special approval; the repository adapter
-names who gives it, and where it does not, ask. Any developer of the repository may merge
+**Merge authority.** Only production branches need special approval: `_production`, and any
+branch whose merge releases to production. The repository adapter names them and who gives
+the approval; where it does not, ask. Any developer of the repository may merge
 into its staging and other branches once the PR is ready to merge. An adapter may record an
 accepted exception. This covers people: an agent's merge still needs explicit session
 authorization under [agent authority](#agent-authority).
