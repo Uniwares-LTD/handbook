@@ -47,8 +47,8 @@ Admin), base permissions, required 2FA, project team access and, as observed on
 2026-10-28 despite inconsistent GitHub documentation, the predefined all-repository
 organization roles. Custom repository and organization roles need Enterprise Cloud.
 Private repositories on Free have no protected branches, rulesets, required reviewers or
-code owners, so PR approval by `admin` and "no direct pushes to durable branches" are
-procedures, not enforcement; public repositories get those protections. Never claim
+code owners, so approval by `admin` where [merge authority](work-policy.md#pull-request-readiness)
+asks for it and "no direct pushes to durable branches" are procedures, not enforcement; public repositories get those protections. Never claim
 GitHub enforces a rule it does not provide on the current plan. If an organization lacks
 the all-repository roles, grant the same roles on each active repository instead.
 
