@@ -14,7 +14,9 @@ Link or list the commands for install, build, test and validation.
 
 Name the reviewer or team, the production branches and who approves merges into them (other
 branches are open to all developers unless an exception is recorded here), the staging proof a PR
-needs before it is ready, and any component staging cannot run with its simulated test.
+needs before it is ready, and any component staging cannot run with its simulated test. If changes
+reach staging before the integration branch, name the command that lists staging changes without an
+integration PR.
 
 ## Constraints
 

@@ -227,7 +227,7 @@ Each repository has durable branches, recorded in its
 - **Deployment branches:** optional, named `_<environment>` (for example `_staging`,
   `_production`). Each records the branch it is promoted from: the integration branch or
   an earlier deployment branch. They are deployment targets, never developed on, except
-  by the hotfix path below.
+  by the staging-first and hotfix paths below.
 
 Never edit, commit or merge directly on a durable branch. Before the first change, create
 a branch from the implementation base above named `<issue-type>/<issue-number>-<issue-slug>`:
@@ -251,12 +251,13 @@ reason and explicit approval recorded in the PR before the merge. If a repositor
 authorizes enabling squash merging for that PR, disable it again immediately after the merge.
 If a merge commit is unavailable and there is no approved exception, stop and report the constraint.
 Update a deployment branch through an explicitly authorized promotion PR from its
-recorded source, or through a hotfix PR when the hotfix path below allows it. A consumer that documents the [delivery branch and rollback
+recorded source, through a work-branch PR in a repository with the staging-first path below,
+or through a hotfix PR when the hotfix path below allows it. A consumer that documents the [delivery branch and rollback
 procedure](../.agents/skills/promote-to-environment/SKILL.md#delivery-branch-and-rollback)
 may use a target-based PR for an authorized conflict resolution or rollback. Record
 the original source and target, reviewed PR head and recovery evidence. Fixes, including urgent
 ones, go through the integration branch and are then promoted, unless the repository allows
-the hotfix path below.
+the staging-first or hotfix path below.
 
 Deployment branches flow only forward, through promotion. Never merge a deployment branch,
 or a branch created from one, into the integration branch or into a work branch created
@@ -265,6 +266,24 @@ integration branch. Hotfix and promotion delivery branches start from a deployme
 branch and follow their own rules. To bring a change that exists only on a
 deployment branch to the integration branch, cherry-pick its commits (`git cherry-pick -x`)
 onto a new branch from the integration branch and open a PR to it.
+
+**Staging-first path.** A repository can record in its own guidance that a change is tested
+on a deployment branch such as `_staging` before it reaches the integration branch. This path
+never leads directly to a production branch. Every deployed change then has a PR to the
+integration branch. Open two linked PRs at the same time: one to the deployment branch and a
+draft PR to the integration branch. Ask for both in one approval. The draft keeps the
+tested change visible, so that it reaches the integration branch and then production.
+Mark it ready when it carries the [staging proof](#pull-request-readiness) the
+repository asks for. If the work branch conflicts with the deployment branch, its commits are
+copied to a branch made from the deployment branch. A fix made on such a copy needs the same
+draft PR.
+
+Before each deployment from such a branch, and before each production promotion, list
+the changes that are on the deployment branch and not on the integration branch. Each
+one needs an open PR to the integration branch, or a decision in its issue or PR that it stays
+out, with the reason and an owner. Name each change that has neither in the deployment
+request, and ask the user to approve a draft PR for it. Do not close the integration PR of a deployed change
+without a linked replacement or such a decision. An urgent hotfix follows its own path below.
 
 **Hotfix path.** A repository can allow it with the `Hotfix path` preference in its
 [repository preferences](project-guidance.md#repository-preferences). An urgent fix can
