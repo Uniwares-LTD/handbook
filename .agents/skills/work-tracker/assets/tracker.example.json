@@ -1,0 +1,10 @@
+{
+  "login": "your-github-login",
+  "timeZone": "Europe/Berlin",
+  "organizations": ["example-org"],
+  "buildRepositories": [],
+  "codeFolders": [],
+  "privateFolders": [],
+  "desktopAlert": false,
+  "unseenReminder": "16:00"
+}

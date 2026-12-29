@@ -169,3 +169,9 @@ and voxr-ai-app `117c9c7..283830e8e` on `_dev`, its integration branch.
 | Committed subagent rules file | Not adopted, as in #31 |
 | Developer reply layout in the startup hook | Not adopted: the Session contract already names the headings for work that waits on the user |
 | Investigator coverage, provider status pages, release-branch rules | Product-specific |
+
+### Local work tracker
+
+The optional work-tracker skill ([#44](https://github.com/Uniwares-LTD/handbook/issues/44)) and its
+tests were written by a Handbook maintainer and first used in another repository. They contain no
+third-party material. Adapted here: skill names, the Handbook repository and the branch names.

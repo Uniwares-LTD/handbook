@@ -9,6 +9,7 @@ and practice skills in `handbook.json`; load only guidance relevant to the autho
 | [Technology](technology.md) | Language, framework, database, platform and tool practices | next-best-practices, vercel-react-best-practices; playwright for browser tooling |
 | [Engineering](engineering.md) | Design, implementation, testing, review, documentation and delivery | compile-feature-spec, work-on-task, review-change, sync-docs-issues, maintain-docs, capture-project-learnings; promote-to-environment and operate-data for approved deployment/data operations; grilling to settle a plan, diagnosing-bugs for hard bugs, ponytail for focused simplification; web-design-guidelines and playwright when relevant |
 | [Task management](task-management.md) | Project/task creation and maintenance, readiness, ownership, acceptance and evidence | maintain-project, manage-issues |
+| [Task management](task-management.md) | Optional local work list of one person: updates, order, reminders and handoffs; [setup](../../.agents/skills/work-tracker/references/setup.md) | work-tracker |
 
 Skills stay under `.agents/skills` for discovery and compatibility. Domain membership
 is routing, not an exclusive taxonomy or a second independently maintained procedure.

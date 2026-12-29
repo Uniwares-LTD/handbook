@@ -27,6 +27,8 @@ and application facts belong in their owner repositories.
 - [Examples](docs/examples.md): issue writing and evidence handoffs.
 - [Templates](docs/templates.md): permissive issue, PR and docs starters, how agents
   find and use them, and how repositories copy and own them.
+- [Work tracker setup](.agents/skills/work-tracker/references/setup.md): optional; a private
+  work list in Claude Code that picks up GitHub notifications. Repositories need no change.
 - [Provenance](PROVENANCE.md).
 - [Bootstrap](docs/bootstrap.md), [Handbook source map](docs/source-map.md), and
   [client acceptance](docs/clients.md).
