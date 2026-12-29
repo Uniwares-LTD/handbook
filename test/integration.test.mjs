@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { checkReadiness, syncEntrypoints, syncTemplates, mapSections, permissionEntries, gatesFile, branchWarnings, subagentRules } from '../scripts/handbook-integration.mjs';
+import { checkReadiness, syncEntrypoints, syncTemplates, mapSections, permissionEntries, gatesFile, branchWarnings, subagentRules, startupHook, contractFallback } from '../scripts/handbook-integration.mjs';
 
 const source = fileURLToPath(new URL('..', import.meta.url));
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'));
@@ -258,24 +258,7 @@ test('consumer upgrade preserves settings; Claude routing is on unless set to fa
     assert.deepEqual(after.hooks.SessionStart[0], consumerHook);
     assert.equal(after.hooks.SessionStart.length, enabled === false ? 1 : 2);
     if (enabled === false) continue;
-    const command = after.hooks.SessionStart[1].hooks[0];
-    const injected = execFileSync(process.execPath, command.args, { encoding: 'utf8' });
-    assert(injected.startsWith('Startup excerpt of docs/guidance/communication.md; read the full guide at the retained Handbook revision.\n\n## Session contract\n'));
-    for (const heading of ['## Session contract', '## Workflow adherence', '## Session and token economy']) {
-      assert(injected.includes(heading + '\n'), heading);
-    }
-    for (const heading of ['# Communication guidance', '## Output for its audience']) assert(!injected.includes(heading + '\n'), heading);
-
-    const badSource = mkdtempSync(path.join(tmpdir(), 'handbook-routing-source-'));
-    t.after(() => rmSync(badSource, { recursive: true, force: true }));
-    cpSync(baselineSource, badSource, { recursive: true });
-    cpSync(path.join(source, 'docs/consumer-bootstrap.md'), path.join(badSource, 'docs/consumer-bootstrap.md'));
-    mkdirSync(path.join(badSource, 'docs/guidance'));
-    for (const text of ['', '# Wrong heading\n', '## Workflow adherence\n\n## Next section\nUnrelated text.\n', '## Workflow adherence\n' + 'a'.repeat(10000)]) {
-      if (text) writeFileSync(path.join(badSource, 'docs/guidance/communication.md'), text);
-      assert(syncEntrypoints(root, { source: badSource, write: true }).warnings.some(warning => warning.includes('under 10000 characters')));
-      assert.deepEqual(readJson(settings).hooks, after.hooks);
-    }
+    assert.deepEqual(after.hooks.SessionStart[1], startupHook());
     writeJson(config, { ...readJson(config), claudeSessionStartRouting: false });
     const edited = structuredClone(after);
     edited.hooks.SessionStart[1].matcher = 'resume';
@@ -291,33 +274,36 @@ test('consumer upgrade preserves settings; Claude routing is on unless set to fa
 
 const guideText = () => readFileSync(path.join(source, 'docs/guidance/communication.md'), 'utf8').replace(/\r\n/g, '\n');
 
-test('the startup excerpt of the real guide stays within its limits', t => {
-  const root = fixture(t);
-  syncEntrypoints(root, { source, write: true });
-  const hook = readJson(path.join(root, '.claude/settings.json')).hooks.SessionStart[0].hooks[0];
-  const injected = execFileSync(process.execPath, hook.args, { encoding: 'utf8' });
-  assert(injected.length < 10000, `startup excerpt has ${injected.length} characters`);
-  const contract = guideText().split(/^(?=#{1,2} )/m).find(part => part.startsWith('## Session contract\n')).trim();
-  assert(contract.length <= 1500, `session contract has ${contract.length} characters`);
-  assert(injected.includes(contract));
-});
-
-test('an intact full-guide routing hook is replaced by the startup excerpt on sync', t => {
+test('an intact hook with a copied guide is replaced by the live one; an edited copy is kept', t => {
   const root = fixture(t);
   syncEntrypoints(root, { source, write: true });
   const settings = path.join(root, '.claude/settings.json');
   const current = readJson(settings);
-  const guide = guideText().trim();
+  const copied = '## Session contract\n\nCopied earlier.';
   const old = structuredClone(current);
-  const args = old.hooks.SessionStart[0].hooks[0].args;
-  args[2] = 'Handbook workflow routing:' + createHash('sha256').update(guide).digest('hex');
-  args[3] = Buffer.from(guide).toString('base64');
+  old.hooks.SessionStart = [{ hooks: [{ type: 'command', command: 'node', args: ['-e', 'process.stdout.write(Buffer.from(process.argv[2], "base64").toString("utf8") + "\\n")',
+    'Handbook workflow routing:' + createHash('sha256').update(copied).digest('hex'), Buffer.from(copied).toString('base64')] }] }];
   writeJson(settings, old);
-  assert.deepEqual(checkReadiness(root), { ready: true, warnings: [] });
+  assert(checkReadiness(root).warnings.some(warning => warning.includes('startup hook drift')));
   const upgrade = syncEntrypoints(root, { source, write: true });
   assert(upgrade.changed.includes('.claude/settings.json'));
   assert(!upgrade.warnings.some(warning => warning.includes('customized')));
   assert.deepEqual(readJson(settings), current);
+  old.hooks.SessionStart[0].hooks[0].args[3] = Buffer.from(copied + ' Edited.').toString('base64');
+  writeJson(settings, old);
+  assert(syncEntrypoints(root, { source, write: true }).warnings.some(warning => warning.includes('preserved customized Handbook startup hook')));
+  assert.deepEqual(readJson(settings), old);
+});
+
+test('sync installs no startup hook beside a launcher that cannot answer it', t => {
+  const root = fixture(t);
+  mkdirSync(path.join(root, 'scripts'));
+  writeFileSync(path.join(root, 'scripts/handbook.mjs'), '// older launcher\n');
+  assert(syncEntrypoints(root, { source, write: true }).warnings.some(warning => warning.includes('copy the current launcher')));
+  assert.equal(readJson(path.join(root, '.claude/settings.json')).hooks?.SessionStart, undefined);
+  cpSync(path.join(source, 'scripts/handbook.mjs'), path.join(root, 'scripts/handbook.mjs'));
+  syncEntrypoints(root, { source, write: true });
+  assert.deepEqual(readJson(path.join(root, '.claude/settings.json')).hooks.SessionStart, [startupHook()]);
 });
 
 test('managed reviewer wrappers carry each subagent rule verbatim', t => {
@@ -373,7 +359,7 @@ test('readiness reports missing recommended Claude settings and sync never write
   assert(broken.some(warning => warning.includes('autoCompactWindow')));
 });
 
-test('session contract is inlined into AGENTS.md, preserved when customized and removable', t => {
+test('the session contract fallback is written to AGENTS.md, preserved when customized and removable', t => {
   const root = fixture(t);
   const agents = path.join(root, 'AGENTS.md');
   const config = path.join(root, 'handbook.json');
@@ -382,9 +368,9 @@ test('session contract is inlined into AGENTS.md, preserved when customized and 
   syncEntrypoints(root, { source, write: true });
   const synced = readFileSync(agents, 'utf8');
   // Blank lines inside the markers keep Markdown formatters from rewriting the block.
-  assert.match(synced, /^# Product agents\n\n<!-- handbook-session-contract:start -->\n\n## Session contract\n/);
+  assert.match(synced, /^# Product agents\n\n<!-- handbook-session-contract:start -->\n\n## Shared Handbook rules\n/);
   assert.match(synced, /\n\n<!-- handbook-session-contract:end [a-f0-9]{64} -->\n\n/);
-  assert(synced.includes('Where to look') && synced.includes('maintain-docs'));
+  assert(synced.includes(contractFallback));
   assert(synced.endsWith(original + '\n'));
   assert.deepEqual(syncEntrypoints(root, { source, write: true }).changed, []);
   assert.deepEqual(syncEntrypoints(root, { source }).warnings, []);
@@ -393,14 +379,14 @@ test('session contract is inlined into AGENTS.md, preserved when customized and 
   // A block written by the first release, without the blank lines, is intact and upgraded.
   const compact = synced.replace('start -->\n\n', 'start -->\n').replace('\n\n<!-- handbook-session-contract:end', '\n<!-- handbook-session-contract:end');
   writeFileSync(agents, compact);
-  assert.deepEqual(checkReadiness(root), { ready: true, warnings: [] });
+  assert.deepEqual(checkReadiness(root).warnings, ['AGENTS.md: Handbook session contract drift.']);
   const upgrade = syncEntrypoints(root, { source, write: true });
   assert(upgrade.changed.includes('AGENTS.md') && !upgrade.warnings.some(w => w.includes('customized')));
   assert.equal(readFileSync(agents, 'utf8'), synced);
 
-  writeFileSync(agents, synced.replace('Where to look', 'Local closing list'));
+  writeFileSync(agents, synced.replace('before the first action', 'when it suits'));
   assert(syncEntrypoints(root, { source, write: true }).warnings.some(w => w.includes('preserved customized Handbook session contract')));
-  assert.match(readFileSync(agents, 'utf8'), /Local closing list/);
+  assert.match(readFileSync(agents, 'utf8'), /when it suits/);
 
   writeFileSync(agents, synced);
   writeFileSync(config, JSON.stringify({ ...JSON.parse(readFileSync(config, 'utf8')), agentsSessionContract: false }));
@@ -413,7 +399,7 @@ test('session contract is inlined into AGENTS.md, preserved when customized and 
   writeFileSync(config, JSON.stringify({ ...JSON.parse(readFileSync(config, 'utf8')), agentsSessionContract: true }));
   syncEntrypoints(root, { source, write: true });
   const framed = readFileSync(agents, 'utf8');
-  assert.match(framed, /^﻿---\r\nkind: agents\r\n---\r\n# Product agents\r\n\r\n<!-- handbook-session-contract:start -->\r\n\r\n## Session contract\r\n/);
+  assert.match(framed, /^﻿---\r\nkind: agents\r\n---\r\n# Product agents\r\n\r\n<!-- handbook-session-contract:start -->\r\n\r\n## Shared Handbook rules\r\n/);
   assert.doesNotMatch(framed.replace(/\r\n/g, ''), /\n/);
   assert.deepEqual(syncEntrypoints(root, { source, write: true }).changed, []);
   // Extra blank lines a formatter adds beside the markers are drift, not customization.
@@ -427,7 +413,7 @@ test('session contract is inlined into AGENTS.md, preserved when customized and 
 
   const plain = fixture(t);
   syncEntrypoints(plain, { source, write: true });
-  assert.match(readFileSync(path.join(plain, 'AGENTS.md'), 'utf8'), /^<!-- handbook-session-contract:start -->\n\n## Session contract\n[\s\S]*\n\n<!-- handbook-session-contract:end [a-f0-9]{64} -->\n\nRun handbook:check\./);
+  assert.match(readFileSync(path.join(plain, 'AGENTS.md'), 'utf8'), /^<!-- handbook-session-contract:start -->\n\n## Shared Handbook rules\n[\s\S]*\n\n<!-- handbook-session-contract:end [a-f0-9]{64} -->\n\nRun handbook:check\./);
 });
 
 test('sync preserves custom instruction content and reports manually modified wrappers', t => {

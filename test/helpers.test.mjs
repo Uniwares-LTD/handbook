@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, readdirSync, mkdirSync, cpSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, readdirSync, utimesSync, mkdirSync, cpSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
-import { refresh, diagnose, intervalMs, coreSkills } from '../scripts/refresh-handbook.mjs';
+import { refresh, validateRevision, diagnose, intervalMs, retryMs, coreSkills } from '../scripts/refresh-handbook.mjs';
 import { runHandbook, materialize } from '../scripts/handbook.mjs';
 import { reconcile } from '../scripts/enroll.mjs';
 
@@ -39,12 +39,14 @@ test('clean refresh fast-forwards and records the exact remote baseline', t => {
     ['docs/bootstrap.md', 'docs/guidance/communication.md'].map(file => `${next.revision}:${file}`));
   assert.match(next.next, /load the skill for the request in this session/);
 });
-test('dirty checkout is preserved and fallback points to immutable baseline', t => {
+test('dirty checkout is preserved while the guidance follows origin/main', t => {
   const f = fixture(t); const baseline = f.run();
   writeFileSync(path.join(f.clone, 'policy.md'), 'local work');
-  const result = f.run(); assert(!result.fresh); assert.equal(result.revision, baseline.revision);
-  assert.equal(readFileSync(path.join(f.clone,'policy.md'),'utf8'),'local work');
-  assert.equal(f.git(f.clone,'show',`${result.revision}:policy.md`),'one');
+  assert.equal(f.run().revision, baseline.revision);
+  writeFileSync(path.join(f.seed, 'policy.md'), 'two'); f.git(f.seed,'commit','-am','update'); f.git(f.seed,'push','origin','main');
+  const result = f.run(); assert.equal(result.revision, f.git(f.seed,'rev-parse','HEAD')); assert.match(result.lastAttempt.checkout, /local changes; left unchanged/);
+  assert.equal(readFileSync(path.join(f.clone,'policy.md'),'utf8'),'local work'); assert.equal(f.git(f.clone,'rev-parse','HEAD'), baseline.revision);
+  assert.equal(f.git(f.clone,'show',`${result.revision}:policy.md`),'two');
 });
 test('missing baseline blocks unsafe first use; unexpected remote is rejected', t => {
   const f = fixture(t); writeFileSync(path.join(f.clone,'policy.md'),'dirty');
@@ -65,8 +67,12 @@ test('ahead/diverged main and another branch are preserved', t => {
   const head = f.git(f.clone,'rev-parse','HEAD');
   assert.equal(f.run().revision,baseline.revision); assert.equal(f.git(f.clone,'rev-parse','HEAD'),head);
   writeFileSync(path.join(f.seed,'policy.md'),'remote'); f.git(f.seed,'commit','-am','remote'); f.git(f.seed,'push','origin','main');
-  assert(!f.run().fresh); assert.equal(f.git(f.clone,'rev-parse','HEAD'),head);
-  f.git(f.clone,'checkout','-b','work'); assert(!f.run().fresh); assert.equal(f.git(f.clone,'branch','--show-current'),'work');
+  // The guidance follows origin/main; the checkout, its branch and its commits stay.
+  assert.equal(f.run().revision,f.git(f.seed,'rev-parse','HEAD')); assert.equal(f.git(f.clone,'rev-parse','HEAD'),head);
+  f.git(f.clone,'checkout','-q','-b','work');
+  writeFileSync(path.join(f.seed,'policy.md'),'later'); f.git(f.seed,'commit','-am','later'); f.git(f.seed,'push','origin','main');
+  const later = f.run(); assert.equal(later.revision,f.git(f.seed,'rev-parse','HEAD')); assert.match(later.lastAttempt.checkout,/not on main; left unchanged/);
+  assert.equal(f.git(f.clone,'branch','--show-current'),'work'); assert.equal(f.git(f.clone,'rev-parse','HEAD'),head); assert.equal(f.git(f.clone,'rev-parse','main'),head);
 });
 test('four-hour cache skips fetch, expiry updates and force bypasses the interval', t => {
   const f = fixture(t), now = Date.now(), first = f.run({ now });
@@ -88,8 +94,36 @@ test('offline retries cool down while immutable cache and doctor remain usable',
   assert.equal(readFileSync(attempt, 'utf8'), before);
   assert.equal(diagnose(f.clone, { origin: f.remote }).revision, first.revision);
   assert.equal(readFileSync(attempt, 'utf8'), before);
-  f.run({ now: now + intervalMs + 2000 });
+  f.run({ force: false, now: now + intervalMs + retryMs - 1 }); assert.equal(readFileSync(attempt, 'utf8'), before);
+  f.run({ force: false, now: now + intervalMs + retryMs });
   assert.notEqual(readFileSync(attempt, 'utf8'), before);
+});
+test('a rewritten main keeps the baseline, and a lock left by a killed refresh does not block', t => {
+  const f = fixture(t), first = f.run(), lock = path.join(f.git(f.clone, 'rev-parse', '--absolute-git-dir'), 'uniwares-handbook-refresh.lock');
+  writeFileSync(lock, ''); assert.match(f.run().limitation, /Another handbook refresh is running/);
+  const old = new Date(Date.now() - 60 * 60 * 1000); utimesSync(lock, old, old); assert.equal(f.run().mode, 'updated');
+  f.git(f.seed, 'commit', '--amend', '-m', 'rewritten'); f.git(f.seed, 'push', '--force', 'origin', 'main');
+  // The refresh's own fetch refuses a rewrite; a fetch by hand may accept it, so the ancestry is checked too.
+  const refused = f.run(); assert.equal(refused.revision, first.revision); assert.match(refused.limitation, /was rewritten/); assert(!refused.lastAttempt.retrySoon);
+  f.git(f.clone, 'fetch', '-q', 'origin');
+  const result = f.run(); assert.equal(result.revision, first.revision); assert.match(result.limitation, /was rewritten/);
+});
+test('a branch switched to during the fetch stays, and a lock taken over by another refresh is left alone', t => {
+  const f = fixture(t), first = f.run(), metadata = f.git(f.clone, 'rev-parse', '--absolute-git-dir');
+  writeFileSync(path.join(f.seed, 'policy.md'), 'two'); f.git(f.seed, 'commit', '-am', 'update'); f.git(f.seed, 'push', 'origin', 'main');
+  f.git(f.clone, 'branch', 'work');
+  // Git runs this hook when the fetch has moved origin/main: another session switches the branch at that moment.
+  writeFileSync(path.join(metadata, 'hooks/reference-transaction'), `#!/bin/sh
+if [ "$1" = committed ] && grep -q refs/remotes/origin/main; then
+  echo '{"pid":0}' > "${metadata}/uniwares-handbook-refresh.lock"
+  git symbolic-ref HEAD refs/heads/work
+fi
+`, { mode: 0o755 });
+  const result = f.run();
+  assert.equal(f.git(f.clone, 'branch', '--show-current'), 'work', 'the hook ran');
+  assert.equal(f.git(f.clone, 'rev-parse', 'work'), first.revision); assert.equal(f.git(f.clone, 'rev-parse', 'main'), first.revision);
+  assert.equal(result.revision, f.git(f.seed, 'rev-parse', 'HEAD')); assert.match(result.lastAttempt.checkout, /not on main/);
+  assert.match(f.run().limitation, /Another handbook refresh is running/);
 });
 test('simultaneous checks preserve valid metadata and task baseline', async t => {
   const f = fixture(t), first = f.run();
@@ -435,4 +469,32 @@ test('project number resolves to a GraphQL ID without requiring stored opaque ID
   const m = mock();
   const api = args => args.some(arg => arg.includes('projectV2(number:2)')) ? {data:{organization:{projectV2:{id:'P1'}}}} : m.api(args);
   assert.equal(reconcile({...config,id:undefined},{api}).missing.length,1);
+});
+test('a missing or wrong-type object is rejected, never read as empty or skipped', t => {
+  const f = fixture(t), good = f.run();
+  const contract = { protocolVersion: 1, skills: coreSkills, requiredFiles: ['policy.md'] };
+  const commit = message => { f.git(f.seed, 'add', '-A'); f.git(f.seed, 'commit', '-m', message); f.git(f.seed, 'push', 'origin', 'main'); return f.git(f.seed, 'rev-parse', 'HEAD'); };
+  const write = value => writeFileSync(path.join(f.seed, 'handbook-contract.json'), JSON.stringify(value));
+  write({ ...contract, requiredFiles: ['policy.md', 'docs/absent.md'] }); commit('missing required file');
+  assert.match(f.run().limitation, /Missing Git object: .*docs\/absent\.md/);
+  write({ ...contract, requiredFiles: ['docs'] }); commit('folder as required file');
+  assert.match(f.run().limitation, /Unexpected Git object type tree/);
+  write({ ...contract, requiredFiles: ['policy.md\nHEAD:policy.md'] }); commit('line break in a name');
+  assert.match(f.run().limitation, /Unsafe Git object name/);
+  rmSync(path.join(f.seed, 'handbook-contract.json')); mkdirSync(path.join(f.seed, 'handbook-contract.json')); writeFileSync(path.join(f.seed, 'handbook-contract.json/x'), 'x'); commit('folder as contract');
+  assert.match(f.run().limitation, /Unexpected Git object type tree/);
+  assert.equal(f.run().revision, good.revision, 'the accepted baseline stays');
+  const tree = f.git(f.clone, 'rev-parse', 'HEAD^{tree}');
+  assert.throws(() => validateRevision(f.clone, tree), /Missing Git object|Unexpected Git object/);
+  rmSync(path.join(f.seed, 'handbook-contract.json'), { recursive: true }); write(contract); const next = commit('valid contract');
+  assert.equal(f.run().revision, next);
+});
+test('launcher and helper read Git objects with the same code, because each must run alone', () => {
+  const code = name => readFileSync(new URL(`../scripts/${name}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n').match(/\/\/ Reads many Git objects[\s\S]*?\n}\n/)[0];
+  assert.equal(code('handbook.mjs'), code('refresh-handbook.mjs'));
+});
+test('a submodule named like the contract fails instead of skipping the contract check', t => {
+  const f = fixture(t), head = f.git(f.seed, 'rev-parse', 'HEAD');
+  f.git(f.seed, 'update-index', '--add', '--cacheinfo', `160000,${head},handbook-contract.json`); f.git(f.seed, 'commit', '-m', 'submodule');
+  assert.throws(() => validateRevision(f.seed, f.git(f.seed, 'rev-parse', 'HEAD')), /Git object/);
 });

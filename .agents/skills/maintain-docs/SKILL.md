@@ -33,6 +33,9 @@ than append corrections, and update source-map links.
 Refresh a template from its shared starter only when the user asks. Show the differences
 first, then use `--update` with the named file.
 
+When a Handbook change alters text that project repositories hold as a copy, it is finished only
+after [every adopter has it](../../../docs/onboarding.md#carry-copied-text-to-every-repository).
+
 Run `npm run handbook:ready` and the repository's own link or docs checks after changes.
 
 For standalone manual test plans, follow the [manual QA guidance](../../../docs/guidance/engineering.md#manual-qa-plans).
