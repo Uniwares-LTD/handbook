@@ -15,6 +15,8 @@
     "handbook:ready": "node scripts/handbook-integration.mjs check",
     "handbook:sync": "node scripts/handbook-integration.mjs sync",
     "handbook:entrypoints": "node scripts/handbook-integration.mjs check-entrypoints",
-    "handbook:templates": "node scripts/handbook-integration.mjs templates"
+    "handbook:templates": "node scripts/handbook-integration.mjs templates",
+    "handbook:carry-over": "node scripts/carry-over.mjs detect",
+    "handbook:rollouts": "node scripts/carry-over.mjs report"
   }
 }

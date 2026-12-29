@@ -118,7 +118,7 @@ and the [Voxr Handbook at d935189](https://github.com/Jason-Richter-Enterprises/
 | V5 | Adapt delivery branches and rollback to consumer policy and exact release evidence. |
 | V7 | Adapt capability checks and upload readback to existing issue authority. |
 | V8 | Adapt behavioral scenarios to the existing evaluation guide. |
-| V9 | Adapt startup routing as an explicitly selected consumer option. Superseded by [#27](https://github.com/Uniwares-LTD/handbook/issues/27): routing and the AGENTS.md session contract are on by default, and consumers can switch each off. |
+| V9 | Adapt startup routing as an explicitly selected consumer option. Superseded by [#27](https://github.com/Uniwares-LTD/handbook/issues/27): startup routing and an AGENTS.md block are on by default, and consumers can switch each off. The contract is now read live instead of copied. |
 | V10 | Adapt the developer reply layout to existing audience profiles. |
 | V11 | Adopt bounded delegation using existing roles and effort controls. |
 | V12 | Adopt quiet waits, live readback and decision continuity. |
@@ -148,7 +148,7 @@ No measured savings accompanied the source; V21 sampling still applies.
 | ~200K context checkpoint and ~4-minute background rule | Adopt, writing to the existing plan or handoff record. |
 | Plan hash in stage handoffs | Adapt to the existing plan fingerprint helper. |
 | Subagent rules copied into wrappers | Adopt for generated wrappers; managed hashes remain the offline check, without Voxr's committed rules file. |
-| Narrow startup hook | Adopt the three-section excerpt with the 10,000-character test. |
+| Narrow startup hook | Adopted as a three-section excerpt; since replaced by a hook that prints only the Session contract, read live from the Handbook. |
 | Role `capability` tiers and stage agents | Not adopted: the reviewer is the only managed role. |
 
 ### Voxr December 2026 guidance
@@ -167,5 +167,5 @@ and voxr-ai-app `117c9c7..283830e8e` on `_dev`, its integration branch.
 | Review date on temporary rules | Adopt beside the owner and removal trigger |
 | Gate-hook behavior (`pushPrompt`, back-flow and `git -C` prompts) | Not adopted: no gate hook here; ask rules already prompt every push and rebase |
 | Committed subagent rules file | Not adopted, as in #31 |
-| Developer reply layout in the startup hook | Not adopted: the Session contract excerpt already carries the heading order |
+| Developer reply layout in the startup hook | Not adopted: the Session contract already names the headings for work that waits on the user |
 | Investigator coverage, provider status pages, release-branch rules | Product-specific |

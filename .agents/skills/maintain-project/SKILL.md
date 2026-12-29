@@ -29,6 +29,8 @@ For authorized local initialization or maintenance:
    For the shared reviewer, reconcile the copied helper and use source-aware
    sync and drift checks. Preserve consumer-owned reviewer roles.
    Use maintain-docs to start the adoption documents and offer the starter templates.
+   After a Handbook change to copied text, carry it to every adopter under
+   [the carry-over rule](../../../docs/onboarding.md#carry-copied-text-to-every-repository).
 5. Run offline readiness/drift checks and the appropriate setup/check/doctor command.
    Keep baseline availability separate from advisory local readiness.
 6. Report changes, provenance, checks, limitations and remaining human acceptance.

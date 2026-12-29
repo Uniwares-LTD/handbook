@@ -101,5 +101,24 @@
       "Read(**/secrets/**)",
       "Read(**/*.pem)"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/handbook.mjs",
+              "contract",
+              "--path",
+              "."
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

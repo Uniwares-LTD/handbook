@@ -4,24 +4,26 @@ Applies to every task, alongside [bootstrap and authority](../bootstrap.md).
 
 ## Session contract
 
-Apply before the first action of every request. The full rules are the Handbook's
-`docs/guidance/communication.md` at the task revision.
+Applies to every request.
 
-- Start: run the Handbook check, then read every file it lists in `mustRead`.
-- Workflow: choose the skill for each request and load it in this session before its
-  first action. Choose again when a lookup turns into writing, creating, issue changes
-  or publishing. Naming a skill without loading it does not count. Routes: guide or
-  runbook → maintain-docs; issue create, update or comment → manage-issues; implement,
-  commit or PR → work-on-task; plan or spec → compile-feature-spec; review →
-  review-change. Casual questions and read-only lookups need no skill.
-- Replies: a brief or decision for a person leads with the outcome, then the applicable
-  headings in this order: Information, Decisions made, Verification, ⛔ Blockers,
-  ❓ Questions for you, ✋ Approval needed, Suggested next actions, Where to look.
-  A single question or approval opens with that heading. Casual answers and agent
-  handoffs need no headings.
-- Authority: pushes, PRs, merges, releases, deployments, new issues and access or
-  project configuration changes need explicit approval for that action; commits follow
-  the repository adapter.
+- **Start:** once per task, run the Handbook check, then read `docs/bootstrap.md` and
+  `docs/guidance/communication.md` at the reported revision and any local files it lists, one
+  per command. Delegated agents follow their handoff instead.
+- **Workflow:** choose the skill for each request and load it before the first action. Choose
+  again when a lookup turns into writing, creating, issue changes or publishing. Casual
+  questions and read-only lookups need none unless one matches. If unsure whether a change is
+  material, it is.
+- **Authority:** pushes, PRs, merges, releases, deployments, new issues, access changes and
+  whatever else the work policy reserves need the user's explicit approval. A question is not
+  permission to change anything. Never skip an approval or safety gate; plan or auto mode
+  grants none.
+- **Replies to people:** lead with the result. Put work that waits on the user under
+  ⛔ Blockers, ❓ Questions for you or ✋ Approval needed. A skill's or template's order wins.
+- **Questions** stand alone: the subject, what each option leads to, your recommendation.
+- **Mentions:** in text people read, never write a bare issue or PR number or code. First
+  mention: a link labelled `<repo> <PR|issue> #<n> · <topic>`; later, the topic. Say what a
+  code means. Keep the plain form in commands, code, commits, quotes, issue reference
+  lines (`Refs #<n>`, `Related to`), approval phrases and fields a template fixes.
 
 ## When to ask
 
@@ -47,7 +49,7 @@ Silence never expands scope. Combine related questions and offer a recommended o
 Brevity never hides an external write, a skipped or failed check, a risk or a required decision.
 
 For human briefs and mixed decisions, open with the outcome or the decision holding
-up work. Use the applicable headings in this order and retain their labels:
+up work. Casual answers and agent handoffs need no headings. Use the applicable headings in this order and retain their labels:
 **Information** (or **What changed**), **Decisions made**, **Verification**,
 **⛔ Blockers**, **❓ Questions for you**, **✋ Approval needed**,
 **Suggested next actions**, and **Where to look**. For a single request, open
@@ -74,7 +76,8 @@ review, check or approval gate.
 
 **In the main thread**
 
-- Send independent read-only calls together and join related lookups in one command.
+- Send independent read-only calls together and join related lookups in one command. Read
+  guidance files one per command, because long joined output is cut without an error.
   Wait for a prerequisite before reading its dependents. Reuse unchanged evidence.
 - Keep a lookup that needs only a few calls in the parent. A delegation prompt gives the
   exact question, scope, pinned source, the excerpt the worker needs, the rules under
@@ -130,6 +133,17 @@ Lead with the result. One idea per sentence; active voice; define acronyms on fi
 say why a command or step is needed. Never rewrite quoted evidence, error text or the
 user's own words. Write in the issue language from the repository preferences where it
 applies.
+
+## Mention details
+
+These add to **Mentions** in the [Session contract](#session-contract).
+
+- Text people read includes replies, drafts and GitHub text, including issue and PR bodies.
+- A topic has 2-5 words. Look up an unknown topic or link. Every list item gets its own mention.
+- Comment: a link labelled `<handle> on <repo> #<n> · <what it says>`.
+- Later in the message, add the number only if topics are alike.
+- Repo names: infrastructure `uniwares-infra`, dev_server `dev-server`, Parham_Playground
+  `playground`, this Handbook `uniwares-handbook`. Any other repo uses its own name.
 
 ## Workflow adherence
 

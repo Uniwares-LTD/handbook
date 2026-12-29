@@ -164,10 +164,12 @@ ahead/diverged or uninitialized tracking state is rejected before shared code ex
 Keep the shared helper self-contained for data-URL loading; relative runtime imports
 require a protocol/launcher change.
 
-Checks refresh lazily after four hours, with the same failed-attempt cooldown. `check
+Checks refresh lazily after four hours; a failed connection is retried after 30 minutes. `check
 --force` retries immediately without replacing an active task's revision. The interval
-governs attempts, not maximum baseline age. Preserve dirty, diverged, ahead-of-main and
-non-main checkouts; never reset, stash or switch branches. Cached operation validates
+governs attempts, not maximum baseline age. Guidance is read from the baseline commit, which
+follows origin/main even while the checkout is dirty, diverged, ahead of main or on another
+branch. Such a checkout is left unchanged and named in `lastAttempt.checkout`; never reset,
+stash or switch branches. A rewritten main keeps the previous baseline. Cached operation validates
 origin and accepted commit; doctor remains read-only. Invalid consumer metadata is
 reported as a warning without suppressing baseline diagnostics.
 
@@ -185,8 +187,10 @@ Export validation parses and links the module without evaluating candidate code;
 checks real named exports, including aliases, rather than strings in the source.
 
 An exclusive lock and bounded Git calls protect refreshes; cached guidance remains usable
-during another refresh. Without a baseline retry after initialization. After interruption,
-inspect lock PID before manually removing a stale lock. Never remove a running lock.
+during another refresh. Without a baseline retry after initialization. A lock older
+than ten minutes belongs to an interrupted refresh and is replaced automatically; never remove a
+running one. To accept a rewritten main after inspecting it, delete the baseline file
+`<handbook>/.git/uniwares-handbook-baseline.json`, bring the checkout's main in line yourself and check again.
 
 Text uses git show. The optional resources command creates a revision-keyed snapshot
 under Git metadata, preserving dependencies. It compares cached files with committed
@@ -241,7 +245,7 @@ until selection is authorized. Current Handbook project.json remains local-only.
 
 | Changed source | Consumer action |
 | --- | --- |
-| Shared procedure or technology reference | Normal baseline refresh; no wrapper rewrite |
+| Shared procedure, Session contract or technology reference | Normal baseline refresh; no wrapper rewrite |
 | docs/consumer-bootstrap.md | Explicit sync updates `.agents/handbook.md` only |
 | Selected skill discovery metadata | Explicit sync updates the corresponding Codex and Claude wrappers |
 | Shared reviewer entrypoint or tier | Reconcile the copied integration helper and explicitly sync from a reviewed snapshot |
@@ -257,6 +261,27 @@ is retained. Legacy self-contained wrappers require no bootstrap and stay usable
 an explicit update. A source snapshot without the new bootstrap cannot migrate wrappers.
 Do not rewrite root AGENTS.md automatically or require consumer configuration pins.
 
+### Carry copied text to every repository
+
+Copied text is everything that sync writes into project repositories, and the two scripts
+copied with it. Shared text that sessions read live is not copied and needs no rollout.
+[adopters.json](../adopters.json) names the GitHub owners to scan and the excluded repositories;
+the adopters themselves are found by their `handbook.json`.
+
+1. `npm run handbook:carry-over -- --base origin/main` compares what sync writes before and after
+   a Handbook change. The same check runs on every PR. When copied text changes, propose one
+   issue titled `Guidance rollout: <change>` with a task-list line for each adopter, and add
+   `Guidance rollout: <issue URL>` to the PR text. Creating the issue needs approval. Small
+   changes may share one open rollout.
+2. After the Handbook merge, prepare one sync PR for each adopter: copy the scripts first, then
+   sync. Put earlier Handbook changes in their own commit. Pushes, PRs and merges need the
+   user's approval.
+3. `npm run handbook:rollouts` compares every adopter's default branch with Handbook main and
+   reports it as current, outdated, customized, excluded or unreadable. It exits with an error
+   until every adopter is current. Run it before each guidance change and before closing a rollout.
+4. A busy or customized repository stays open on the list. The rollout is finished only when
+   the report shows every adopter as current. Reverting copied text is a new rollout.
+
 Centralize a procedure when it has one clear owner, but keep short safety and routing
 reminders at decision points. Do not remove examples or prerequisites to satisfy a
 size target. Validate instruction-following through [client acceptance](clients.md),
@@ -269,26 +294,27 @@ runbooks and session authority still govern their use.
 
 ## Session contract and Claude workflow routing
 
-Guidance that a session must choose to read is often skipped, so consumer sync puts the
-[communication guide](guidance/communication.md) where every session receives it. Both
-parts are on by default. Run `npm run handbook:sync -- --source SNAPSHOT` with a
-reviewed local snapshot after updating the consumer copy of
-`scripts/handbook-integration.mjs`.
+Guidance that a session must choose to read is often skipped, so the Session contract of
+the [communication guide](guidance/communication.md#session-contract) reaches a session
+without a voluntary read. It is read live: a change to it needs only a Handbook PR and
+reaches a repository at the next baseline refresh. Both parts are on by default.
 
-- **AGENTS.md session contract** (all clients): sync inlines the guide's Session contract
-  section in a marked block, after the first heading or at the top. The end marker
+- **Claude startup hook**: a managed SessionStart hook runs `node scripts/handbook.mjs contract`,
+  which prints the Session contract at the last synchronized revision, at session start and
+  again after compaction. It reads only the local Handbook checkout: no network, credentials,
+  refresh or write. When the contract cannot be read it says so and points to AGENTS.md; it
+  never stops a session. It requires a trusted Claude Code project with Node on PATH. Set
+  `"claudeSessionStartRouting": false` and sync to remove it. Sync replaces an intact hook
+  of an earlier version, preserves other hooks and permissions, and reports an edited one.
+- **AGENTS.md fallback** (all clients): a short marked block, after the first heading or at
+  the top, tells a session that did not receive the contract to read it. The end marker
   records its hash. An edited block is preserved and reported for manual reconciliation.
   Set `"agentsSessionContract": false` and sync to remove it.
-- **Claude startup routing**: a managed SessionStart hook prints the guide's Session
-  contract, Workflow adherence and Session and token economy sections, embedded at sync
-  time; it needs no network or credentials. The full guide is still a `mustRead` start
-  read, so the hook carries only what must reach a session before its first action. It requires a trusted
-  Claude Code project with Node on PATH and command hooks with arguments. Set
-  `"claudeSessionStartRouting": false` and sync to remove it. Sync preserves other hooks
-  and permissions and reports edited managed hooks.
 
-Offline readiness reports a missing or drifted block or hook. Source-aware entrypoint
-checks also detect text drift. Verify a fresh Claude session shows the excerpt at startup.
+Copy the current `scripts/handbook.mjs` and `scripts/handbook-integration.mjs` before the
+sync; sync does not install the hook beside a launcher without the `contract` command. Offline
+readiness reports a missing or outdated block or hook. Verify that a fresh Claude session
+shows the contract at startup. Keep the contract within 1,500 characters; a test checks it.
 
 Readiness also reports a missing `env.CLAUDE_CODE_SUBAGENT_MODEL` or `autoCompactWindow`
 in `.claude/settings.json` (or `.claude/settings.local.json`). Each repository adds
