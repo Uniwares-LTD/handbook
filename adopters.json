@@ -2,6 +2,7 @@
   "owners": ["Uniwares-LTD", "karpishe-org"],
   "excluded": {
     "karpishe-org/angular_core": "archived; see its README",
-    "karpishe-org/dotnet_core": "archived; see its README"
+    "karpishe-org/dotnet_core": "archived; see its README",
+    "Uniwares-LTD/unitale-design": "archived; see its README"
   }
 }
