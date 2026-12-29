@@ -10,6 +10,7 @@
 - [Issue creation helper](../scripts/create-issue.mjs): approved issue creation with project enrollment.
 - [Access check](../scripts/org-access.mjs): read-only organization team and permission gap report.
 - [Shared skills](../.agents/skills): canonical procedures and imported resources.
+- [Work tracker](../.agents/skills/work-tracker/SKILL.md): optional skill for one person, read from the Handbook checkout and not copied to consumers; its scripts only read GitHub.
 - [Starter templates](../.agents/templates): issue/PR forms and docs starters copied once by consumers.
 
 ## Documentation
