@@ -266,6 +266,21 @@ branch and follow their own rules. To bring a change that exists only on a
 deployment branch to the integration branch, cherry-pick its commits (`git cherry-pick -x`)
 onto a new branch from the integration branch and open a PR to it.
 
+**Every deployed change has a PR to the integration branch.** Some repositories test a
+change on a deployment branch such as `_staging` before it reaches the integration
+branch. There, open two linked PRs at the same time: one to the deployment branch and a
+draft PR to the integration branch. Ask for both in one approval. The draft keeps the
+tested change visible, so that it reaches the integration branch and then production.
+Mark it ready when it carries the [staging proof](#pull-request-readiness) the
+repository asks for. A fix made on a deployment-branch copy needs the same draft PR.
+
+Before each deployment from such a branch, and before each production promotion, list
+the changes that are on the deployment branch and not on the integration branch. Each
+one needs an open PR to the integration branch, or a decision in its issue that it stays
+out, with the reason and an owner. Name each change that has neither, and ask the user
+to approve a draft PR for it. Do not close the integration PR of a deployed change
+without a linked replacement or such a decision. An urgent hotfix follows its own path below.
+
 **Hotfix path.** A repository can allow it with the `Hotfix path` preference in its
 [repository preferences](project-guidance.md#repository-preferences). An urgent fix can
 start from a listed deployment branch and reach that branch through its own approved PR before

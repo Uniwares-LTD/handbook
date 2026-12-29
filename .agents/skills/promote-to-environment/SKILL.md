@@ -21,6 +21,8 @@ an empty promotion by default. For a conflict, use the delivery branch procedure
 below only when the consumer has adopted it and the action is authorized. Use one
 promotion PR with a merge commit. Before an authorized merge, recheck both tips and pin the exact reviewed
 head. Changed tips or requirements require renewed review of the resulting change.
+For a repository that tests changes on a deployment branch first, check that every
+deployed change has its integration PR, as [work policy](../../../docs/work-policy.md#branches-and-integration) requires.
 
 Read source PR action blocks, then inspect the diff for omitted migrations, indexes,
 configuration, workflow, controller and compatibility effects. Use one PR-body action
