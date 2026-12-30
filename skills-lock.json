@@ -154,7 +154,7 @@
     ".agents/skills/work-tracker/assets/tracker.example.json": "938d5b0dbc00cb2536b3a960cf68f3e06327a6dccff8526e33031eb22550fccd",
     ".agents/skills/work-tracker/assets/work.md": "a92af93eb8462b237790cc116606eb3d80cb4c9a41a7cf14573ede408b360b2f",
     ".agents/skills/work-tracker/references/day-start.md": "7542c416f94b9d99f89d29757d338f607fee2184a3bc5ec05a421f382d570764",
-    ".agents/skills/work-tracker/references/sessions.md": "941b934e81f6aa77888b3df9d4f84608248c343a30b97e2240935e80a8364301",
+    ".agents/skills/work-tracker/references/sessions.md": "3c3ddafd8630c9a328e6137c824ff03ba4406d36b3a2ff2c2d81c840cd180979",
     ".agents/skills/work-tracker/references/setup.md": "06002f7ea4df54f31d470da26f8993b16ec1f34ea48d35d17b3c09993c9c80d4",
     ".agents/skills/work-tracker/scripts/alert.mjs": "75a1363ec12af90a0252584a4685f2e6021a0480e6a276b35db991eabe747b93",
     ".agents/skills/work-tracker/scripts/board.mjs": "49221aab6cf944f70de64d54f924f62cbd7af2490f01a558d5540061dd99c6cd",
